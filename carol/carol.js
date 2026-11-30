@@ -53,6 +53,7 @@ function tabelaPacotes(x) {
     <tbody>${x.pacotes.map(pk => `<tr><th>${rotuloHoras(pk.h)}</th>${pk.faixas.map(f => `<td>${eur(f.v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <ul class="pacNotas">
       <li>Tour <b>privativo</b>: só o seu grupo — e um grupo por dia.</li>
+      <li>${t('avisoGrupoReal')}</li>
       <li>Sinal de <b>${sinalPct()}%</b> para reservar; o restante no dia.</li>
       ${+DB.settings.horaExtra ? `<li>Hora extra, se houver disponibilidade: <b>${eur(DB.settings.horaExtra)}</b>.</li>` : ''}
       <li>Mais de ${faixas[faixas.length - 1].ate} pessoas? <a target="_blank" rel="noopener" href="${waLink('Olá, Carol! Somos um grupo maior e queremos o tour ' + tl(x.name) + '.')}">peça um orçamento</a>.</li>
@@ -90,68 +91,92 @@ function extrasDoTour(x) {
 /* =====================================================
    PRIMEIRA TELA
    ===================================================== */
+/* HOME NOVA (briefing "Home e Tours Privados", 25/11/2026): uma tela só, com a
+   abertura da marca, os contatos e as 4 seções de botões. Substitui a home antiga. */
 function viewHub() {
   const st = DB.settings;
-  const aval = (DB.avaliacoes || []).filter(a => a.publicar);
-  const redes = [
-    st.insta ? { u: 'https://instagram.com/' + String(st.insta).replace(/^@/, ''), ic: ICONE_IG, n: 'Instagram', c: 'ig' } : null,
-    linkExterno(st.site) ? { u: linkExterno(st.site), ic: ICONE_SITE, n: 'Site', c: 'site' } : null,
-    linkExterno(st.youtube) ? { u: linkExterno(st.youtube), ic: IC.yt, n: 'YouTube', c: 'yt' } : null,
-    st.email ? { u: 'mailto:' + st.email, ic: IC.email, n: 'E-mail', c: 'mail' } : null,
-  ].filter(Boolean);
-  const bt = (id, ic, tit, sub, cls = '') => `<button class="lk ${cls}" id="${id}"><span class="ic">${ic}</span><span><b>${tit}</b><small>${sub}</small></span><span class="go" aria-hidden="true">→</span></button>`;
+  const waHref = waLink('Olá, Carol! Vim pelo app e queria saber mais sobre os tours em Londres.');
+  const emailU = (st.email || G.email) ? 'mailto:' + (st.email || G.email) : '';
+  const instaU = (st.insta || G.insta) ? 'https://instagram.com/' + String(st.insta || G.insta).replace(/^@/, '') : '';
+  const siteU  = linkExterno(st.site) || G.site || '';
+  const guideU = st.blueBadge || G.blueBadge || '';
+  const blogU  = linkExterno(st.blog) || G.blog || '';
+  const contatos = [
+    { u: waHref,  ic: ICONE_WA,   n: 'WhatsApp' },
+    { u: emailU,  ic: IC.email,   n: 'E-mail' },
+    { u: instaU,  ic: ICONE_IG,   n: 'Instagram' },
+    { u: siteU,   ic: ICONE_SITE, n: 'Site' },
+    { u: guideU,  ic: IC.selo,    n: 'Guide London' },
+  ].filter(c => c.u);
+
+  const bt = (id, titulo, apoio) =>
+    `<button class="hnBtn${apoio ? ' temApoio' : ''}" id="${id}"><b>${esc(titulo)}</b>${apoio ? `<small>${esc(apoio)}</small>` : ''}</button>`;
+
   app.innerHTML = `
-  <div class="hub carol">
-    <div class="hub-bg hub-textura" style="background-image:url(${esc(st.homePhoto || 'arte/textura-bordo.jpg')})"></div>
-    <div class="hub-in">
-      <div class="vcard">
-        <div class="hub-brand">${logoImg(96, 'escuro')}</div>
-        <p class="lema">Come with me! London is lovely.</p>
-        <p class="tagline">${esc(noIdioma(st.homeText) || t('tagline'))}</p>
-        <a class="bbFaixa" href="${esc(st.blueBadge || G.blueBadge || '#')}" target="_blank" rel="noopener">
-          ${IC.selo}<span><b>Guia oficial Blue Badge</b><small>Institute of Tourist Guiding · APTG<br><span class="vcred">ver credencial ↗</span></small></span></a>
-        ${redes.length ? `<nav class="redes" aria-label="Redes da Carol">${redes.map(r =>
-          `<a class="rede ${r.c}" href="${esc(r.u)}" target="_blank" rel="noopener" aria-label="${r.n}" title="${r.n}">${r.ic}</a>`).join('')}</nav>` : ''}
-      </div>
+  <div class="homeNova">
+    <div class="hn-in">
+      <header class="hn-topo">
+        <div class="hn-logo">${logoImg(140, 'escuro')}</div>
+        <p class="hn-abertura">Tem sempre uma Londres para você! Tours, day trips, roteiros, ingressos e tudo o que a sua viagem precisa, com uma guia oficial que vive aqui e conhece as histórias, curiosidades e novidades da cidade.</p>
+        <p class="hn-lema">Come with me<br>London is Lovely!</p>
+        <nav class="hn-contatos" aria-label="Contatos da Carol">
+          ${contatos.map(c => `<a class="hn-ct" href="${esc(c.u)}" target="_blank" rel="noopener" aria-label="${c.n}" title="${c.n}">${c.ic}</a>`).join('')}
+        </nav>
+      </header>
 
-      <p class="hubRot">Com a Carol</p>
-      ${bt('goTours', ICONE_MENU.passeios, t('seeTours'), t('seeToursSub'), 'main')}
-      ${bt('goConsult', IC.consulta, 'Consultoria de roteiro', 'Você já planejou? Eu valido em 1 hora, por vídeo')}
+      <figure class="hn-westminster" aria-hidden="true">
+        <picture><source srcset="arte/ilustra-westminster.webp" type="image/webp"><img src="arte/ilustra-westminster.png" alt="" width="1000" height="598"></picture>
+      </figure>
 
-      <p class="hubRot">Planeje a sua viagem</p>
-      ${bt('goRoteiro', ICONE_MENU.roteiro, 'Monte seu roteiro', 'Dia a dia, com mapa — e audioguia na minha voz')}
-      ${bt('goImersivo', IC.imersivo, 'Roteiro imersivo · prévia', 'City of London com GPS e a voz da Carol')}
-      ${bt('goTransfer', ICONE_MENU.transfer, 'Transfer', 'Aeroporto, hotel e bate-volta com motorista')}
+      <a class="hn-wa" href="${waHref}" target="_blank" rel="noopener">Fale com a Carol no WhatsApp</a>
 
-      <p class="hubRot">Conheça</p>
-      <button class="lk" id="goAbout"><span class="ic"><img id="hubFace" src="${esc(st.photo || 'fotos/carol.jpg')}" alt=""
-          style="width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:center 22%"></span><span><b>${t('aboutLink')}</b><small>Blue Badge · Central Saint Martins · 20 anos de moda</small></span><span class="go" aria-hidden="true">→</span></button>
-      ${bt('goAval', IC.estrela, 'Avaliações', aval.length ? `${aval.length} ${aval.length === 1 ? 'avaliação' : 'avaliações'} · deixe a sua` : 'Fez um tour comigo? Deixe a sua')}
-      ${linkExterno(st.blog) ? `<a class="lk" href="${esc(st.blog)}" target="_blank" rel="noopener"><span class="ic">${IC.blog}</span><span><b>Blog Lovely London</b><small>Dicas, histórias e segredos de Londres</small></span><span class="go" aria-hidden="true">↗</span></a>` : ''}
-      <a class="lk" href="${waLink('Olá, Carol! Vim pelo app e queria saber mais sobre os tours em Londres.')}" target="_blank" rel="noopener"><span class="ic wa">${ICONE_WA}</span><span><b>Fale comigo no WhatsApp</b><small>+44 7950 400919</small></span><span class="go" aria-hidden="true">→</span></a>
+      <section class="hn-sec">
+        <h2>Tours e Reservas</h2>
+        ${bt('hTours', 'Tours Privados', '')}
+        ${bt('hGrupo', 'Tours em Grupo', '')}
+        ${bt('hExp', 'Experiências em Londres', 'Programas especiais que eu indico para sua viagem')}
+        ${bt('hGift', 'Gift Card', '')}
+      </section>
 
-      ${typeof secaoDepoimentos === 'function' ? secaoDepoimentos('noHub') : ''}
+      <section class="hn-sec">
+        <h2>Planeje sua viagem</h2>
+        ${bt('hConsult', 'Consultoria de Roteiro', 'Eu reviso o seu roteiro e ajusto cada detalhe')}
+        ${bt('hRoteiro', 'Monte seu Roteiro', 'Escolha o que quer ver e organize os seus dias')}
+        ${bt('hEbooks', 'Roteiros Prontos e Ebooks', 'Guias prontos para seguir no seu ritmo')}
+      </section>
 
-      <p class="hubRot">Ingressos e presentes</p>
-      ${bt('goIngressos', IC.ingresso, 'Ingressos antecipados', 'Abadia, Torre, Windsor… compre antes, sem fila')}
-      ${bt('goEbooks', IC.livro, 'Guias de Londres', 'eBooks grátis: dicas de quem vive aqui')}
-      ${bt('goPresente', IC.presente, 'Vale-presente', 'Dê um tour com a Carol de presente')}
-      ${typeof secaoViagem === 'function' ? secaoViagem() : ''}
+      <section class="hn-sec">
+        <h2>Organize sua viagem</h2>
+        ${bt('hConcierge', 'Concierge', 'Eu reservo restaurantes, museus e experiências para você')}
+        ${bt('hTransfer', 'Transfer com motorista privado', 'Aeroporto, estação ou hotel, com conforto')}
+        ${bt('hIngressos', 'Ingressos', 'Atrações e shows, com link direto para comprar')}
+        ${bt('hCompras', 'Compras online e delivery', 'Compre online, eu recebo e entrego no seu hotel')}
+      </section>
+
+      <section class="hn-sec">
+        <h2>Conheça a Carol</h2>
+        ${bt('hSobre', 'Sobre mim', '')}
+        ${bt('hAval', 'O que dizem os clientes', '')}
+        ${blogU ? `<a class="hnBtn" href="${esc(blogU)}" target="_blank" rel="noopener"><b>Blog Lovely London</b></a>` : ''}
+      </section>
+
+      <figure class="hn-tbridge" aria-hidden="true">
+        <picture><source srcset="arte/ilustra-tower-bridge.webp" type="image/webp"><img src="arte/ilustra-tower-bridge.png" alt="" width="1000" height="477" loading="lazy"></picture>
+      </figure>
+      <p class="hn-footer">Lovely London by Carol · Guia oficial Blue Badge</p>
       <button class="adm-entry" id="admEntry">🔒 ${t('admEntry')}</button>
     </div>
   </div>`;
-  $('#goTours').onclick = () => go('/tours');
-  $('#goConsult').onclick = () => go('/consultoria');
-  $('#goRoteiro').onclick = () => go('/roteiro');
-  $('#goImersivo').onclick = () => go('/imersivo/city');
-  $('#goTransfer').onclick = () => go('/transfer');
-  $('#goIngressos').onclick = () => go('/ingressos');
-  $('#goEbooks').onclick = () => go('/ebooks');
-  $('#goPresente').onclick = () => go('/presente');
-  $('#goAbout').onclick = () => go('/about');
-  $('#goAval').onclick = () => go('/avaliacoes');
+
+  const ir = (id, rota) => { const b = $('#' + id); if (b) b.onclick = () => go(rota); };
+  ir('hTours', '/tours');            ir('hGrupo', '/tours-grupo');
+  ir('hExp', '/experiencias');       ir('hGift', '/presente');
+  ir('hConsult', '/consultoria');    ir('hRoteiro', '/roteiro');
+  ir('hEbooks', '/roteiros-ebooks');
+  ir('hConcierge', '/concierge');    ir('hTransfer', '/transfer');
+  ir('hIngressos', '/ingressos');    ir('hCompras', '/compras');
+  ir('hSobre', '/about');            ir('hAval', '/avaliacoes');
   $('#admEntry').onclick = () => go('/adm/today');
-  fallbackPhoto($('#hubFace'), '☺');
 }
 
 /* topo das telas internas */
@@ -175,6 +200,12 @@ function rotaExtra(p) {
   if (r === 'voucher') { viewVoucher(decodeURIComponent(p[1] || '')); return true; }
   if (r === 'r' && typeof viewRoteiroPrivado === 'function') { viewRoteiroPrivado(decodeURIComponent(p[1] || '')); return true; }
   if (r === 'imersivo' && typeof viewImersivo === 'function') { viewImersivo(p[1] || 'city'); return true; }
+  /* páginas novas do briefing "Home e Tours Privados" (25/11/2026) */
+  if (r === 'tours-grupo')     { viewShowcase('grupo'); return true; }
+  if (r === 'experiencias')    { viewExperiencias(); return true; }
+  if (r === 'roteiros-ebooks') { viewRoteirosEbooks(); return true; }
+  if (r === 'concierge')       { viewConcierge(); return true; }
+  if (r === 'compras')         { viewCompras(); return true; }
   return false;
 }
 
@@ -239,12 +270,24 @@ const INGRESSOS = [
   { id: 'horizon22', ponto: 'horizon-22', nome: 'Horizon 22 — grátis', dica: 'Observatório mais alto da Europa, de graça. Só entrar, escanear o QR code do banner na entrada e subir.', url: 'https://horizon22.co.uk/', gratis: true },
   { id: 'skygarden', ponto: 'sky-garden', nome: 'Sky Garden — grátis', dica: 'Jardim no topo do "Walkie Talkie", com bar. Gratuito, mas precisa reservar no site oficial.', url: 'https://skygarden.london/', gratis: true },
 ];
+/* aviso de parceria — texto do briefing (25/11/2026), só nas páginas com link de comissão */
+const AVISO_PARCERIA = 'Alguns links são de parceiros. A Lovely London pode receber uma comissão, sem nenhum custo extra para você.';
+/* shows do West End — "Atrações e shows, com link direto para comprar" (briefing) */
+const SHOWS = [
+  { id: 'rei-leao', nome: 'O Rei Leão', url: gyg('The Lion King London musical') },
+  { id: 'les-mis', nome: 'Les Misérables', url: gyg('Les Miserables London musical') },
+  { id: 'hp-teatro', nome: 'Harry Potter e a Criança Amaldiçoada (teatro)', url: gyg('Harry Potter and the Cursed Child London') },
+  { id: 'wicked', nome: 'Wicked', url: gyg('Wicked London musical') },
+  { id: 'mamma-mia', nome: 'Mamma Mia!', url: gyg('Mamma Mia London musical') },
+  { id: 'west-end', nome: 'Todos os musicais do West End', url: gyg('West End musical tickets') },
+];
 function viewIngressos() {
   app.innerHTML = `${topoCarol()}
   <main class="wrap ingressos">
-    <h1 class="pageh">Ingressos antecipados</h1>
-    <p class="rtintro">As atrações que meus clientes sempre perguntam onde comprar. Com o ingresso na mão você não pega fila — e chega no horário certo do tour.</p>
-    <p class="afiliada">🤝 <b>Link de parceira:</b> comprando por aqui, a Carol ganha uma pequena comissão, <b>sem custo extra</b> para você.</p>
+    <h1 class="pageh">Ingressos</h1>
+    <p class="rtintro">Atrações e shows, com link direto para comprar. Com o ingresso na mão você não pega fila — e chega no horário certo do tour.</p>
+    <p class="afiliada">🤝 ${AVISO_PARCERIA}</p>
+    <h2 class="ingSec">Atrações</h2>
     <div class="ingGrade">${INGRESSOS.map(i => { const p = ponto(i.ponto) || {}; return `
       <article class="ing">
         <span class="ingFoto" style="background-image:url(${esc(p.ph || '')})">${p.cr ? `<small class="sccr">${esc(p.cr)}</small>` : ''}${i.gratis ? '<em class="ingGratis">grátis</em>' : ''}</span>
@@ -252,6 +295,10 @@ function viewIngressos() {
           <div class="ingAc"><a class="cta sm" data-ing="${i.id}" href="${esc(i.url)}" target="_blank" rel="noopener sponsored">${i.gratis ? 'Reservar no site oficial ↗' : 'Comprar com o link da Carol ↗'}</a>
           ${i.tour ? `<a class="mini" href="#/tour/${i.tour}">Tour com a Carol</a>` : ''}</div></div>
       </article>`; }).join('')}</div>
+    <h2 class="ingSec">Shows e musicais do West End</h2>
+    <div class="expLista">${SHOWS.map(s => `
+      <a class="expItem" data-ing="${s.id}" href="${esc(s.url)}" target="_blank" rel="noopener sponsored">
+        <span><b>${esc(s.nome)}</b></span><span class="go" aria-hidden="true">↗</span></a>`).join('')}</div>
   </main>`;
   ligaVoltar('/');
   $$('[data-ing]').forEach(a => a.addEventListener('click', () => {
@@ -259,6 +306,68 @@ function viewIngressos() {
     DB.cliquesIngressos[a.dataset.ing] = (DB.cliquesIngressos[a.dataset.ing] || 0) + 1;
     localStorage.setItem(DB_KEY, JSON.stringify(DB));
   }));
+}
+
+/* =====================================================
+   EXPERIÊNCIAS EM LONDRES (briefing 25/11/2026) — programas de outras
+   empresas que ela indica e ganha comissão como afiliada (GetYourGuide,
+   código dela, igual aos ingressos). LISTA INICIAL: a Carol confirma/troca.
+   ===================================================== */
+const EXPERIENCIAS = [
+  { id: 'cha-onibus', nome: 'Chá da tarde no ônibus de dois andares', sub: 'O afternoon tea servido num ônibus vintage, passando pelos cartões-postais da cidade.', url: gyg('afternoon tea bus tour London') },
+  { id: 'cha-tradicional', nome: 'Chá da tarde tradicional', sub: 'Scones, sanduichinhos e chá nos salões clássicos de Londres.', url: gyg('afternoon tea London') },
+  { id: 'vinhos', nome: 'Degustação de vinhos', sub: 'Provas guiadas em adegas e wine bars da cidade.', url: gyg('wine tasting London') },
+  { id: 'gin', nome: 'Degustação de gin', sub: 'A bebida mais londrina, numa destilaria ou num bar especializado.', url: gyg('gin tasting London') },
+  { id: 'cruzeiro', nome: 'Jantar navegando no Tâmisa', sub: 'Jantar a bordo, com Londres iluminada passando pela janela.', url: gyg('Thames dinner cruise London') },
+  { id: 'food', nome: 'Tour gastronômico', sub: 'Mercados e comida de rua — do Borough Market ao East End.', url: gyg('London food tour') },
+];
+function viewExperiencias() {
+  app.innerHTML = `${topoCarol()}
+  <main class="wrap ingressos experiencias">
+    <h1 class="pageh">Experiências em Londres</h1>
+    <p class="rtintro">Programas especiais que eu indico para a sua viagem — chá da tarde, degustações e passeios diferentes, além dos meus tours.</p>
+    <p class="afiliada">🤝 ${AVISO_PARCERIA}</p>
+    <div class="expLista">${EXPERIENCIAS.map(e => `
+      <a class="expItem" data-exp="${e.id}" href="${esc(e.url)}" target="_blank" rel="noopener sponsored">
+        <span><b>${esc(e.nome)}</b><small>${esc(e.sub)}</small></span><span class="go" aria-hidden="true">↗</span></a>`).join('')}</div>
+    <p class="hint center expAjuda">Quer ajuda para escolher? <a href="${esc(waLink('Olá, Carol! Vim pelo app e queria uma dica de experiência em Londres.'))}" target="_blank" rel="noopener">Me chame no WhatsApp</a>.</p>
+  </main>`;
+  ligaVoltar('/');
+  $$('[data-exp]').forEach(a => a.addEventListener('click', () => {
+    DB.cliquesIngressos = DB.cliquesIngressos || {};
+    const k = 'exp:' + a.dataset.exp;
+    DB.cliquesIngressos[k] = (DB.cliquesIngressos[k] || 0) + 1;
+    localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  }));
+}
+
+/* =====================================================
+   ROTEIROS PRONTOS E EBOOKS (briefing 25/11/2026) — os produtos digitais
+   num lugar só: o Roteiro Imersivo (prévia, que estava na home) e os ebooks.
+   ===================================================== */
+function viewRoteirosEbooks() {
+  const lista = typeof EBOOKS !== 'undefined' ? EBOOKS : [];
+  const liberado = typeof ebLiberado === 'function' && ebLiberado();
+  app.innerHTML = `${topoCarol()}
+  <main class="wrap ebMenu roteirosProntos">
+    <h1 class="pageh">Roteiros Prontos e Ebooks</h1>
+    <p class="rtintro">Guias prontos para seguir no seu ritmo — feitos por mim, com as dicas de quem vive em Londres.</p>
+    <h2 class="ingSec">Roteiro Imersivo</h2>
+    <a class="imTeaser rpImersivo" href="#/imersivo/city">
+      <span class="imIc">${IC.imersivo}</span>
+      <span><b>City of London · prévia</b><small>Faça sozinho, no seu tempo: mapa, GPS e a minha voz em cada parada.</small></span>
+      <span class="go" aria-hidden="true">→</span></a>
+    ${lista.length ? `<h2 class="ingSec">Ebooks</h2>
+    <div class="ebGrade">
+      ${lista.map(e => `<a class="ebCard" href="#/ebook/${e.id}" style="--eb:${e.cor}">
+        <span class="ebCapa" style="background-image:url(${esc(e.capa)})"><em>eBook</em></span>
+        <span class="ebTx"><b>${esc(e.titulo)}</b><small>${esc(e.sub)}</small>
+          <span class="ebMeta">${liberado ? e.caps.length + ' capítulos · liberado ✓' : 'prévia · completo com um tour'}</span></span>
+      </a>`).join('')}
+    </div>
+    <p class="ebNota">${liberado ? '🎉 Seus guias estão liberados — leia e salve em PDF quantos quiser.' : '🔒 Dê uma espiada à vontade. Os guias <b>completos</b> são um presente da Carol para quem fecha um tour com ela.'}</p>` : ''}
+  </main>`;
+  ligaVoltar('/');
 }
 
 /* =====================================================
@@ -336,50 +445,93 @@ function viewVoucher(codigo) {
    Londres e vai dar um tour meu de presente")
    ===================================================== */
 function codigoPresente() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return 'LOVELY-' + c; }
+/* GIFT CARD (briefing 25/11/2026): o vale é UM TOUR de X horas para 1 a 4
+   pessoas — vale o preço da 1ª faixa do passeio. Antes o app gerava o vale como
+   "pago" sem cobrar nada (e o código virava cupom de até 100% no checkout).
+   Agora o pedido vai para ela (painel + celular + e-mail) e é ELA quem cobra e
+   confirma; o vale só passa a valer quando o pagamento cai. */
 function viewPresente() {
-  const S = viewPresente._s = viewPresente._s || { tourId: 'londres-classica', horas: 4, pax: 2, de: '', para: '', msg: '', email: '', whats: '' };
-  const tours = Tours.live().filter(x => !x.oculto && x.priceMode === 'pacote' && !sobConsulta(x) && x.status !== 'seasonal');
-  const x = Tours.get(S.tourId) || tours[0];
+  const S = viewPresente._s = viewPresente._s || { tourId: '', horas: 0, de: '', para: '', msg: '', email: '', whats: '' };
+  const tours = Tours.live().filter(x => !x.oculto && x.priceMode === 'pacote' && !sobConsulta(x) && x.status !== 'seasonal'
+    && Array.isArray(x.pacotes) && x.pacotes.length && Array.isArray(x.pacotes[0].faixas) && x.pacotes[0].faixas.length);
+  if (!tours.length) {
+    app.innerHTML = `${topoCarol()}
+    <main class="wrap roteiro presente">
+      <h1 class="pageh">Gift Card</h1>
+      <p class="rtintro">Quer dar um tour comigo de presente? Me chame no WhatsApp que eu preparo o vale.</p>
+      <a class="cta" target="_blank" rel="noopener" href="${esc(waLink('Olá, Carol! Quero dar um vale-presente de um tour.'))}">Falar com a Carol no WhatsApp</a>
+    </main>`;
+    ligaVoltar('/'); return;
+  }
+  const x = tours.find(t2 => t2.id === S.tourId) || tours[0];
+  S.tourId = x.id;
   if (!x.pacotes.some(p => +p.h === +S.horas)) S.horas = +x.pacotes[0].h;
-  const pr = Bookings.precoDe(x, x.id, '', '', S.pax, S.horas);
+  const pk = x.pacotes.find(p => +p.h === +S.horas) || x.pacotes[0];
+  const paxVale = +pk.faixas[0].ate || 4;     /* a 1ª faixa: 1 a 4 pessoas */
+  const valor = +pk.faixas[0].v || 0;
   app.innerHTML = `${topoCarol()}
   <main class="wrap roteiro presente">
-    <h1 class="pageh">Vale-presente</h1>
-    <p class="rtintro">Conhece alguém que vem a Londres? Dê um tour com a Carol. A pessoa recebe um cartão bonito com o código e escolhe a data quando quiser — vale por 12 meses.</p>
+    <h1 class="pageh">Gift Card</h1>
+    <p class="rtintro">Conhece alguém que vem a Londres? Dê um tour comigo de presente. A pessoa recebe um cartão bonito com o código e marca a data quando quiser — vale por 12 meses.</p>
     <section class="rtbloco"><h3>Qual experiência?</h3>
       <div class="pdPasseios">${tours.map(t2 => `<button type="button" class="pdPasseio ${t2.id === x.id ? 'on' : ''}" data-t="${t2.id}"><img src="${esc(t2.photo)}" alt="" loading="lazy"><span><b>${esc(tl(t2.name))}</b><small>${esc(t2.duration)}</small></span><i aria-hidden="true">${t2.id === x.id ? '✓' : '+'}</i></button>`).join('')}</div>
     </section>
-    <section class="rtbloco"><h3>Duração e grupo</h3>
-      <div class="chips">${x.pacotes.map(pk => `<button type="button" class="chip ${+pk.h === +S.horas ? 'on' : ''}" data-h="${pk.h}">${rotuloHoras(pk.h)}</button>`).join('')}</div>
-      ${pdContador('pax', S.pax, 'Pessoas', 'de quem vai fazer o tour')}
-      <p class="gcValor">${pr.grupoGrande ? 'Grupo grande: fale com a Carol' : `<b>${eur(pr.total)}</b> ${exemploTag()}`}</p>
+    <section class="rtbloco"><h3>Duração</h3>
+      ${x.pacotes.length > 1 ? `<div class="chips">${x.pacotes.map(p2 => `<button type="button" class="chip ${+p2.h === +S.horas ? 'on' : ''}" data-h="${p2.h}">${rotuloHoras(p2.h)}</button>`).join('')}</div>` : ''}
+      <p class="gcValor"><b>${eur(valor)}</b> <small>tour de ${rotuloHoras(S.horas)} para até ${paxVale} pessoas</small> ${exemploTag()}</p>
     </section>
     <section class="rtbloco"><h3>O cartão</h3>
-      <label class="fld">De (seu nome)<input id="gcDe" value="${esc(S.de)}"></label>
+      <label class="fld">De (seu nome)<input id="gcDe" autocomplete="name" value="${esc(S.de)}"></label>
       <label class="fld">Para (quem recebe)<input id="gcPara" value="${esc(S.para)}"></label>
       <label class="fld">Mensagem<textarea id="gcMsg" rows="3" placeholder="Feliz aniversário! Londres com a Carol…">${esc(S.msg)}</textarea></label>
-      <label class="fld">Seu e-mail<input id="gcEmail" type="email" value="${esc(S.email)}"></label>
-      <label class="fld">Seu WhatsApp<input id="gcWhats" type="tel" placeholder="+55 11 …" value="${esc(S.whats)}"></label>
     </section>
-    <div class="gcPrevia">${cartaoPresente({ de: S.de || 'Seu nome', para: S.para || 'Quem recebe', mensagem: S.msg, codigo: 'LOVELY-····', tourId: x.id, horas: S.horas, pax: S.pax })}</div>
-    <button class="cta" id="gcPagar" ${pr.grupoGrande ? 'disabled' : ''}>Pagar ${pr.grupoGrande ? '' : eur(pr.total)} e gerar o vale</button>
-    <p class="fine">Pagamento por cartão (Stripe) ou Pix. No protótipo, o pagamento é simulado.</p>
+    <section class="rtbloco"><h3>Para eu te mandar o pagamento</h3>
+      <label class="fld">Seu WhatsApp (com DDI)<input id="gcWhats" type="tel" autocomplete="tel" placeholder="+55 11 …" value="${esc(S.whats)}"></label>
+      <label class="fld">Seu e-mail <small class="why">opcional</small><input id="gcEmail" type="email" autocomplete="email" value="${esc(S.email)}"></label>
+    </section>
+    <div class="gcPrevia">${cartaoPresente({ de: S.de || 'Seu nome', para: S.para || 'Quem recebe', mensagem: S.msg, codigo: 'LOVELY-····', tourId: x.id, horas: S.horas, pax: paxVale })}</div>
+    <button class="cta" id="gcPedir">Pedir o vale-presente · ${eur(valor)}</button>
+    <p class="fine">Eu te mando o pagamento (cartão ou Pix) pelo WhatsApp. O vale passa a valer assim que o pagamento cair.</p>
   </main>`;
   ligaVoltar('/');
   const guarda = () => { S.de = $('#gcDe').value; S.para = $('#gcPara').value; S.msg = $('#gcMsg').value; S.email = $('#gcEmail').value; S.whats = $('#gcWhats').value; };
   $$('[data-t]').forEach(b => b.onclick = () => { guarda(); S.tourId = b.dataset.t; viewPresente(); });
   $$('[data-h]').forEach(b => b.onclick = () => { guarda(); S.horas = +b.dataset.h; viewPresente(); });
-  $$('[data-rc]').forEach(b => b.onclick = () => { guarda(); S.pax = Math.max(1, Math.min(6, S.pax + +b.dataset.d)); viewPresente(); });
-  $('#gcPagar').onclick = () => {
+  $('#gcPedir').onclick = async () => {
     guarda();
     if (!S.de.trim() || !S.para.trim()) return toast('Escreva de quem é e para quem é');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email)) return toast(t('badEmail'));
+    if (String(S.whats).replace(/\D/g, '').length < 8) return toast('Falta o seu WhatsApp, para eu te mandar o pagamento');
+    if (S.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email.trim())) return toast(t('badEmail'));
     const g = { id: uid(), codigo: codigoPresente(), de: S.de.trim(), para: S.para.trim(), mensagem: S.msg.trim(), email: S.email.trim(), whats: S.whats.trim(),
-      tourId: x.id, horas: S.horas, pax: S.pax, valor: pr.total, criado: isoToday(), validade: addDays(isoToday(), 365), usado: false, pago: true };
+      tourId: x.id, horas: S.horas, pax: paxVale, valor, criado: isoToday(), validade: addDays(isoToday(), 365), usado: false, pago: false };
+    DB.giftcards = DB.giftcards || [];
     DB.giftcards.push(g); localStorage.setItem(DB_KEY, JSON.stringify(DB));
     viewPresente._s = null;
-    go('/vale/' + g.codigo);
+    const p = Pedidos.cria('presente', { nome: g.de, whats: g.whats, email: g.email, adultos: g.pax, tourId: g.tourId, passeio: tl(x.name),
+      horas: g.horas, valor: g.valor, de: g.de, para: g.para, mensagem: g.mensagem, codigo: g.codigo });
+    const nuvem = typeof temNuvem === 'function' && temNuvem() && typeof cloudPushPedido === 'function';
+    /* sem nuvem o WhatsApp é o envio — abre no MESMO toque (depois de um await o iPhone bloqueia) */
+    if (!nuvem) window.open(waLink(p.ficha), '_blank');
+    else { const b = $('#gcPedir'); if (b) { b.disabled = true; b.textContent = 'Enviando…'; } await cloudPushPedido(p); }
+    go('/vale/' + valeParam(g));
   };
+}
+/* o link do vale carrega os dados do cartão: abre no celular de QUEM GANHOU
+   (antes o vale só existia no aparelho de quem comprou — o link dava "não encontrado") */
+function valeParam(g) {
+  const pub = { codigo: g.codigo, de: g.de, para: g.para, mensagem: g.mensagem, tourId: g.tourId, horas: g.horas, pax: g.pax, validade: g.validade };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(pub)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return encodeURIComponent(g.codigo) + '~' + b64;
+}
+function valeDoLink(param) {
+  const [codigo, dados] = String(param || '').split('~');
+  const local = (DB.giftcards || []).find(z => z.codigo === codigo);
+  if (local) return { g: local, meu: true };
+  if (!dados) return null;
+  try {
+    const g = JSON.parse(decodeURIComponent(escape(atob(dados.replace(/-/g, '+').replace(/_/g, '/')))));
+    return g && g.codigo === codigo ? { g, meu: false } : null;
+  } catch (e) { return null; }
 }
 function cartaoPresente(g) {
   const x = Tours.get(g.tourId) || { name: { pt: '' }, photo: '' };
@@ -395,41 +547,33 @@ function cartaoPresente(g) {
     </div>
   </div>`;
 }
-function viewVale(codigo) {
-  const g = (DB.giftcards || []).find(z => z.codigo === codigo);
-  if (!g) { app.innerHTML = `${topoCarol()}<main class="wrap narrow"><p class="empty">Vale não encontrado. Confira o código com quem te presenteou.</p></main>`; ligaVoltar('/'); return; }
-  const link = location.origin + location.pathname + '#/vale/' + encodeURIComponent(g.codigo);
+/* O vale NÃO é mais cupom no checkout: só valia no aparelho de quem comprou e
+   aceitava vale não pago (até 100% de desconto). Quem ganhou marca a data com a
+   Carol pelo WhatsApp, com o código — e ela confere no painel que foi pago. */
+function viewVale(param) {
+  const r = valeDoLink(param);
+  if (!r) { app.innerHTML = `${topoCarol()}<main class="wrap narrow"><p class="empty">Vale não encontrado. Confira o link com quem te presenteou ou fale com a Carol.</p></main>`; ligaVoltar('/'); return; }
+  const { g, meu } = r;
+  const x = Tours.get(g.tourId) || { name: { pt: 'tour' } };
+  const link = location.origin + location.pathname + '#/vale/' + valeParam(g);
+  /* wa.me sem número: a pessoa escolhe para quem mandar (antes caía no WhatsApp da própria Carol) */
+  const compartilha = 'https://wa.me/?text=' + encodeURIComponent('🎁 ' + g.para + ', você ganhou um tour em Londres com a Carol (Lovely London)! Veja o seu vale: ' + link);
+  const marcar = waLink(`Olá, Carol! Ganhei o vale-presente ${g.codigo} (${tl(x.name)}). Quero marcar a data do meu tour.`);
   app.innerHTML = `${topoCarol()}
   <main class="wrap roteiro vale">
-    <h1 class="pageh">${g.usado ? 'Vale já usado' : 'Você ganhou um tour em Londres'}</h1>
+    <h1 class="pageh">${g.usado ? 'Vale já usado' : meu ? 'Seu vale-presente' : 'Você ganhou um tour em Londres'}</h1>
+    ${meu && !g.pago ? `<p class="valePend">⏳ <b>Pedido enviado para a Carol.</b> Ela te manda o pagamento (cartão ou Pix) pelo WhatsApp — o vale passa a valer assim que o pagamento cair. Depois é só mandar este cartão para ${esc(g.para)}.</p>` : ''}
     ${cartaoPresente(g)}
-    <p class="fine center">Válido até ${g.validade.split('-').reverse().join('/')} · a data é você quem escolhe (sujeito à agenda da Carol).</p>
-    ${g.usado ? '' : `<button class="cta" id="vlUsar">Escolher a data do meu tour</button>`}
+    <p class="fine center">Válido até ${esc(String(g.validade || '').split('-').reverse().join('/'))} · a data é combinada com a Carol, conforme a agenda dela.</p>
+    ${!meu && !g.usado ? `<a class="cta" target="_blank" rel="noopener" href="${esc(marcar)}">Marcar a data com a Carol</a>` : ''}
     <div class="vlAcoes">
-      <a class="mini" target="_blank" rel="noopener" href="${esc(waLink('🎁 ' + g.para + ', você ganhou um tour em Londres com a Carol (Lovely London)! Veja o seu vale: ' + link, ''))}">Enviar no WhatsApp</a>
+      ${meu ? `<a class="mini" target="_blank" rel="noopener" href="${esc(compartilha)}">Enviar o vale no WhatsApp</a>` : ''}
       <button class="mini" id="vlPdf">Salvar em PDF</button>
     </div>
   </main>`;
   ligaVoltar('/');
   $('#vlPdf').onclick = () => window.print();
-  if ($('#vlUsar')) $('#vlUsar').onclick = () => { sessionStorage.setItem('ll_vale', g.codigo); go('/tour/' + g.tourId); setTimeout(() => toast('Seu vale ' + g.codigo + ' entra no passo 2 (campo do cupom)'), 400); };
 }
-/* o vale funciona como cupom no checkout: cobre o valor do vale */
-(function valeComoCupom() {
-  if (typeof Coupons === 'undefined') return;
-  const validaBase = Coupons.validate.bind(Coupons);
-  Coupons.validate = function (code, email) {
-    const g = (DB.giftcards || []).find(z => z.codigo.toUpperCase() === String(code || '').trim().toUpperCase());
-    if (g) {
-      if (g.usado) return { ok: false, reason: 'used' };
-      if (g.validade < isoToday()) return { ok: false, reason: 'expired' };
-      const S = typeof viewTour !== 'undefined' && viewTour._s;
-      const base = S ? Bookings.precoDe(S.tour, S.tour.id, S.date, S.time, S.pax, S.horas).total : g.valor;
-      return { ok: true, coupon: { code: g.codigo, pct: base ? Math.min(100, g.valor / base * 100) : 100, vale: true } };
-    }
-    return validaBase(code, email);
-  };
-})();
 
 /* =====================================================
    AVALIAÇÕES — QR no fim do tour (reunião 14:20: "ela já aponta a câmera e

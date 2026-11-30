@@ -5,7 +5,7 @@ const STR = {
   /* hub */
   role:        { pt: '{negocio} · {base}', en: '{negocio} · {base}' },
   tagline:     { pt: 'Tours privados em português com guia Blue Badge. Um grupo por dia, no seu ritmo.', en: 'Private tours in Portuguese with a Blue Badge guide. One group per day.' },
-  seeTours:    { pt: 'Passeios e reserve', en: 'Tours & booking' },
+  seeTours:    { pt: 'Ver os Tours Privados', en: 'See private tours' },
   seeToursSub: { pt: 'Tours privados comigo · um grupo por dia', en: 'Private tours with me · one group per day' },
   /* enquanto todo passeio e sob consulta, "reserva na hora" seria promessa falsa */
   seeToursSubQ:{ pt: 'Roteiros, fotos e pedido de valores', en: 'Itineraries, photos and quotes', fr: 'Itinéraires, photos et devis',
@@ -544,8 +544,10 @@ const STR = {
   tMeeting: { pt: 'Ponto de encontro', en: 'Meeting point' },
   tPrice:   { pt: 'Quanto custa (£)', en: 'Price (£)' },
   tPriceMode:{ pt: 'Cobrado', en: 'Charged' },
-  modeGrupo: { pt: 'Por tamanho de grupo', en: 'By group size',
-    fr: 'Par taille de groupe', it: 'Per dimensione del gruppo', de: 'Nach Gruppengröße', es: 'Por tamaño de grupo' },
+  modeGrupo: { pt: 'Por tamanho de grupo — Tour Privado', en: 'By group size — Private tour',
+    fr: 'Par taille de groupe — Visite privée', it: 'Per dimensione del gruppo — Tour privato', de: 'Nach Gruppengröße — Private Tour', es: 'Por tamaño de grupo — Tour privado' },
+  modePP: { pt: 'Por pessoa — Tour em Grupo (data marcada)', en: 'Per person — Group tour (scheduled date)',
+    fr: 'Par personne — Visite en groupe (date fixe)', it: 'A persona — Tour di gruppo (data fissa)', de: 'Pro Person — Gruppentour (fester Termin)', es: 'Por persona — Tour en grupo (fecha fija)' },
   grupoAjuda:{ pt: 'Preço do GRUPO (não é por pessoa). Preencha só as faixas que você oferece — deixe em branco as que não usa.',
     en: 'Group price (not per person). Fill in only the brackets you offer — leave the others blank.',
     fr: 'Prix du GROUPE (pas par personne). Remplissez seulement les tranches que vous proposez — laissez les autres vides.',

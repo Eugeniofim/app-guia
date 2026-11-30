@@ -86,9 +86,51 @@ function fichaRoteiro(p) {
   L.push('', pdAssinatura(p));
   return L.join('\n');
 }
+/* CONCIERGE, COMPRAS e GIFT CARD (briefing 25/11/2026): a mesma porta dos
+   pedidos — cai no painel dela (Reservas → Pedidos), no celular e no e-mail. */
+const PD_ROTULO = {
+  transfer: ['🚘', 'Transfer'], roteiro: ['🗺️', 'Roteiro'], concierge: ['🛎️', 'Concierge'],
+  compras: ['🛍️', 'Compras e delivery'], presente: ['🎁', 'Gift Card'],
+};
+const pdRotulo = (tipo) => PD_ROTULO[tipo] || PD_ROTULO.roteiro;
+const pdHoras = (h) => (typeof rotuloHoras === 'function' ? rotuloHoras(h) : h + 'h');
+const pdLibras = (v) => (typeof eur === 'function' ? eur(v) : '£' + v);
+function fichaConcierge(p) {
+  const L = ['Olá, ' + guiaNome() + '! Quero o Concierge:', ''];
+  L.push('🛎 Quero reservar: ' + (p.reservar || '?'));
+  if (p.ini || p.fim) L.push('🗓 ' + [pdData(p.ini), pdData(p.fim)].filter(Boolean).join(' → '));
+  L.push('👥 ' + pdPlural(p.adultos, 'pessoa', 'pessoas'));
+  if (p.hotel) L.push('🏨 Hotel: ' + p.hotel);
+  if (p.obs) L.push('', p.obs);
+  L.push('', pdAssinatura(p));
+  return L.join('\n');
+}
+function fichaCompras(p) {
+  const L = ['Olá, ' + guiaNome() + '! Quero o serviço de Compras online e delivery:', ''];
+  L.push('🛍 O que vou comprar: ' + (p.reservar || '?'));
+  if (p.hotel) L.push('🏨 Entregar no hotel: ' + p.hotel);
+  if (p.ini || p.fim) L.push('🗓 Em Londres: ' + [pdData(p.ini), pdData(p.fim)].filter(Boolean).join(' → '));
+  if (p.obs) L.push('', p.obs);
+  L.push('', pdAssinatura(p));
+  return L.join('\n');
+}
+function fichaPresente(p) {
+  const L = ['Olá, ' + guiaNome() + '! Quero dar um Gift Card (vale-presente):', ''];
+  L.push('🎁 ' + (p.passeio || 'Tour') + (p.horas ? ' · ' + pdHoras(p.horas) : '') + ' · para até ' + pdPlural(p.adultos, 'pessoa', 'pessoas'));
+  if (p.valor) L.push('💷 Valor: ' + pdLibras(p.valor));
+  if (p.codigo) L.push('🔑 Código do vale: ' + p.codigo);
+  L.push('✍️ De: ' + (p.de || '?') + ' · Para: ' + (p.para || '?'));
+  if (p.mensagem) L.push('💬 “' + p.mensagem + '”');
+  L.push('', 'Me manda o pagamento? O vale só vale depois que o pagamento cair.');
+  L.push('', pdAssinatura(p));
+  return L.join('\n');
+}
 /* uma linha: o push no celular dela e a lista do painel */
 function resumoPedido(p) {
   if (p.tipo === 'transfer') return [p.nome, [pdData(p.data), p.hora].filter(Boolean).join(' '), (p.de || '?') + ' → ' + (p.para || '?'), pdPlural(p.adultos + p.criancas, 'pessoa', 'pessoas')].filter(Boolean).join(' · ');
+  if (p.tipo === 'presente') return [p.nome, 'Gift Card: ' + (p.passeio || 'tour'), p.valor ? pdLibras(p.valor) : '', p.codigo || ''].filter(Boolean).join(' · ');
+  if (p.tipo === 'concierge' || p.tipo === 'compras') return [p.nome, pdRotulo(p.tipo)[1], [pdData(p.ini), pdData(p.fim)].filter(Boolean).join(' → '),
+    p.tipo === 'concierge' ? pdPlural(p.adultos, 'pessoa', 'pessoas') : '', String(p.reservar || '').slice(0, 60)].filter(Boolean).join(' · ');
   return [p.nome, [pdData(p.ini), pdData(p.fim)].filter(Boolean).join(' → '), pdPlural(p.adultos + p.criancas, 'pessoa', 'pessoas')].filter(Boolean).join(' · ');
 }
 
@@ -106,10 +148,15 @@ const Pedidos = {
       tipoTrf: r.tipoTrf, de: s(r.de), para: s(r.para), data: s(r.data), hora: s(r.hora), voo: s(r.voo),
       volta: !!r.volta, voltaData: r.volta ? s(r.voltaData) : '', voltaHora: r.volta ? s(r.voltaHora) : '', voltaVoo: r.volta ? s(r.voltaVoo) : '',
       malas: n(r.malas, 0), malasMao: n(r.malasMao, 0) });
+    else if (tipo === 'concierge' || tipo === 'compras') Object.assign(p, {
+      hotel: s(r.hotel), ini: s(r.ini), fim: s(r.fim), reservar: String(r.reservar || '').trim().slice(0, 1500) });
+    else if (tipo === 'presente') Object.assign(p, {
+      tourId: s(r.tourId), passeio: s(r.passeio), horas: +r.horas || 0, valor: +r.valor || 0, codigo: s(r.codigo),
+      de: s(r.de), para: s(r.para), mensagem: String(r.mensagem || '').trim().slice(0, 600) });
     else Object.assign(p, {
       ini: s(r.ini), fim: s(r.fim), passeios: [...(r.passeios || [])].map(s), temas: [...(r.temas || [])],
       cidades: [...(r.cidades || [])].map(s), periodo: r.periodo || '', ritmo: r.ritmo || '', precisa: [...(r.precisa || [])] });
-    p.ficha = tipo === 'transfer' ? fichaTransfer(p) : fichaRoteiro(p);
+    p.ficha = ({ transfer: fichaTransfer, concierge: fichaConcierge, compras: fichaCompras, presente: fichaPresente }[tipo] || fichaRoteiro)(p);
     p.resumo = resumoPedido(p);
     DB.pedidos = DB.pedidos || [];
     DB.pedidos.push(p);
@@ -145,12 +192,17 @@ function pdLeVoce(R) { R.nome = $('#pdNome').value; R.whats = $('#pdWhats').valu
 /* a tela de "enviado": com nuvem, ela já recebeu; sem nuvem, o WhatsApp é o envio */
 function pdEnviado(p, chegou) {
   const wa = waLink(p.ficha);
+  /* concierge: a frase é a dela (briefing 25/11/2026) */
+  const fala = {
+    concierge: ['Recebi seu pedido!', 'Vou cuidar de tudo e te respondo em breve.'],
+    compras: ['Recebi seu pedido!', 'Te respondo em breve com as regras, o valor do serviço e para onde mandar entregar.'],
+  }[p.tipo];
   app.innerHTML = `${pdTopo()}
   <main class="wrap roteiro fim">
     <div class="okc">✓</div>
-    <h2 class="okh">${chegou ? 'Pedido enviado' : 'Quase lá'}</h2>
+    <h2 class="okh">${chegou ? (fala ? fala[0] : 'Pedido enviado') : 'Quase lá'}</h2>
     <p class="hint center">${chegou
-      ? `${esc(guiaNome())} já recebeu e responde com ${p.tipo === 'transfer' ? 'o valor do transfer' : 'uma proposta de roteiro'} pelo WhatsApp ou e-mail.`
+      ? (fala ? fala[1] : `${esc(guiaNome())} já recebeu e responde com ${p.tipo === 'transfer' ? 'o valor do transfer' : 'uma proposta de roteiro'} pelo WhatsApp ou e-mail.`)
       : `O WhatsApp de ${esc(guiaNome())} abriu com o pedido pronto — é só apertar enviar. Não abriu? Toque abaixo.`}</p>
     <a class="cta" id="pdWa" target="_blank" rel="noopener" href="${esc(wa)}">${ICONE_WA_BTN} ${chegou ? 'Falar no WhatsApp agora' : 'Mandar no WhatsApp'}</a>
     <button class="cta soft" id="pdPasseios">${t('seeTours')}</button>
@@ -256,6 +308,103 @@ function viewTransfer() {
   };
 }
 
+/* CONCIERGE (briefing 25/11/2026): ela reserva restaurantes, museus e
+   experiências. O cliente paga os ingressos + uma taxa pelo trabalho dela de
+   reservar (restaurante e museu não cobram nada, mas o tempo dela tem valor). */
+function viewConcierge() {
+  const R = viewConcierge._s = viewConcierge._s || { adultos: 2 };
+  const hoje = isoToday();
+  app.innerHTML = `${pdTopo()}
+  <main class="wrap roteiro">
+    <h1 class="pageh">Concierge</h1>
+    <p class="rtintro">Eu reservo restaurantes, museus e experiências para você. Me conta o que quer e eu cuido de tudo — você paga o valor dos ingressos e uma taxa pelo meu trabalho de reserva, que eu te passo antes.</p>
+
+    <section class="rtbloco"><h3>O que você quer reservar?</h3>
+      <label class="fld"><textarea id="cgReservar" rows="4" placeholder="Ex.: jantar num restaurante com vista na sexta à noite; ingressos para um museu no sábado de manhã…">${esc(R.reservar || '')}</textarea></label>
+    </section>
+
+    <section class="rtbloco"><h3>Datas, hotel e grupo</h3>
+      <div class="frow">
+        <label class="fld">Chego em<input type="date" id="cgIni" min="${hoje}" value="${esc(R.ini || '')}"></label>
+        <label class="fld">Vou embora em<input type="date" id="cgFim" min="${esc(R.ini || hoje)}" value="${esc(R.fim || '')}"></label>
+      </div>
+      <label class="fld">Hotel em Londres<input id="cgHotel" value="${esc(R.hotel || '')}" placeholder="nome do hotel ou bairro"></label>
+      ${pdContador('adultos', R.adultos, 'Número de pessoas', '')}
+    </section>
+
+    <section class="rtbloco"><h3>Observações</h3>
+      <label class="fld"><textarea id="pdObs" rows="3" placeholder="Restrição alimentar, aniversário, horário preferido…">${esc(R.obs || '')}</textarea></label>
+    </section>
+
+    ${pdVoce(R)}
+    <button class="cta" id="pdEnviar">Enviar pedido para ${esc(guiaNome())}</button>
+    <p class="fine">Sem compromisso: eu te respondo com as opções e os valores antes de reservar qualquer coisa.</p>
+  </main>`;
+  const guarda = () => { R.reservar = $('#cgReservar').value; R.ini = $('#cgIni').value; R.fim = $('#cgFim').value; R.hotel = $('#cgHotel').value; R.obs = $('#pdObs').value; pdLeVoce(R); };
+  $('#bk').onclick = () => go('/');
+  $$('[data-rc]').forEach(b => b.onclick = () => { guarda(); R.adultos = Math.max(1, Math.min(60, R.adultos + +b.dataset.d)); viewConcierge(); });
+  $('#pdEnviar').onclick = () => {
+    guarda();
+    if (!String(R.reservar).trim()) return toast('Conte o que você quer reservar');
+    if (!String(R.nome).trim() || String(R.whats).replace(/\D/g, '').length < 8) return toast('Falta seu nome e WhatsApp');
+    if (String(R.email).trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(R.email).trim())) return toast(t('badEmail'));
+    viewConcierge._s = null;
+    pdEnvia('concierge', R);
+  };
+}
+
+/* COMPRAS ONLINE E DELIVERY (briefing 25/11/2026): o cliente compra online,
+   ela recebe e entrega no hotel. As regras e a taxa são DELA — o app não inventa
+   valor: a resposta dela traz as condições antes de qualquer compra. */
+function viewCompras() {
+  const R = viewCompras._s = viewCompras._s || { adultos: 1 };
+  const hoje = isoToday();
+  app.innerHTML = `${pdTopo()}
+  <main class="wrap roteiro">
+    <h1 class="pageh">Compras online e delivery</h1>
+    <p class="rtintro">Quer garantir uma compra antes de chegar, sem depender da entrega no hotel? Você compra online, eu recebo e entrego no seu hotel.</p>
+
+    <section class="rtbloco"><h3>Como funciona</h3>
+      <ol class="cpPassos">
+        <li><b>Você me conta</b> o que vai comprar e onde vai ficar.</li>
+        <li><b>Eu te respondo</b> com as regras, o valor do serviço e para onde mandar entregar.</li>
+        <li><b>Você compra</b> no site da loja, já com o endereço que eu passar.</li>
+        <li><b>Eu recebo e entrego</b> no seu hotel.</li>
+      </ol>
+    </section>
+
+    <section class="rtbloco"><h3>O que você vai comprar?</h3>
+      <label class="fld"><textarea id="cpOque" rows="3" placeholder="Ex.: um tênis no site da loja e dois livros — com o link, se tiver">${esc(R.reservar || '')}</textarea></label>
+    </section>
+
+    <section class="rtbloco"><h3>Onde e quando entregar</h3>
+      <label class="fld">Hotel em Londres<input id="cpHotel" value="${esc(R.hotel || '')}" placeholder="nome e endereço do hotel"></label>
+      <div class="frow">
+        <label class="fld">Chego em<input type="date" id="cpIni" min="${hoje}" value="${esc(R.ini || '')}"></label>
+        <label class="fld">Vou embora em<input type="date" id="cpFim" min="${esc(R.ini || hoje)}" value="${esc(R.fim || '')}"></label>
+      </div>
+    </section>
+
+    <section class="rtbloco"><h3>Observações</h3>
+      <label class="fld"><textarea id="pdObs" rows="2" placeholder="Algo que eu precise saber">${esc(R.obs || '')}</textarea></label>
+    </section>
+
+    ${pdVoce(R)}
+    <button class="cta" id="pdEnviar">Enviar pedido para ${esc(guiaNome())}</button>
+    <p class="fine">Sem compromisso: você só compra depois de saber as regras e o valor do serviço.</p>
+  </main>`;
+  const guarda = () => { R.reservar = $('#cpOque').value; R.hotel = $('#cpHotel').value; R.ini = $('#cpIni').value; R.fim = $('#cpFim').value; R.obs = $('#pdObs').value; pdLeVoce(R); };
+  $('#bk').onclick = () => go('/');
+  $('#pdEnviar').onclick = () => {
+    guarda();
+    if (!String(R.reservar).trim()) return toast('Conte o que você vai comprar');
+    if (!String(R.nome).trim() || String(R.whats).replace(/\D/g, '').length < 8) return toast('Falta seu nome e WhatsApp');
+    if (String(R.email).trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(R.email).trim())) return toast(t('badEmail'));
+    viewCompras._s = null;
+    pdEnvia('compras', R);
+  };
+}
+
 /* MONTE SEU ROTEIRO — com as opções de lá */
 function viewRoteiro() {
   const R = viewRoteiro._s = viewRoteiro._s || { adultos: 2, criancas: 0, passeios: [], temas: [], cidades: [], precisa: [], periodo: '', ritmo: 'medio' };
@@ -344,25 +493,26 @@ function pedidosHtml() {
   const ps = Pedidos.all(), novos = Pedidos.novos();
   const quando = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   return `<details class="card pedidos" id="pedidosCard" ${novos ? 'open' : ''}>
-    <summary><b>Pedidos de transfer e roteiro</b>${novos ? ` <span class="pill warn">${novos} ${novos === 1 ? 'novo' : 'novos'}</span>` : ''}</summary>
+    <summary><b>Pedidos dos clientes</b><small class="pdTiposSub"> transfer · roteiro · concierge · compras · gift card</small>${novos ? ` <span class="pill warn">${novos} ${novos === 1 ? 'novo' : 'novos'}</span>` : ''}</summary>
     ${ps.length ? ps.map(p => {
       const num = String(p.whats || '').replace(/\D/g, '');
-      const oi = `Olá, ${String(p.nome || '').split(' ')[0]}! Aqui é ${guiaNome()}, da ${DB.settings.negocio || guiaNegocio()}. Recebi seu pedido de ${p.tipo === 'transfer' ? 'transfer' : 'roteiro'}.`;
+      const [ic, rot] = pdRotulo(p.tipo);
+      const oi = `Olá, ${String(p.nome || '').split(' ')[0]}! Aqui é ${guiaNome()}, da ${DB.settings.negocio || guiaNegocio()}. Recebi seu pedido de ${rot.toLowerCase()}.`;
       return `<div class="pedido ${p.respondido ? 'resp' : ''}">
-      <div class="pdtop"><b>${p.tipo === 'transfer' ? '🚘 Transfer' : '🗺️ Roteiro'} · ${esc(p.nome)}</b>
+      <div class="pdtop"><b>${ic} ${esc(rot)} · ${esc(p.nome)}</b>
         <span class="pill ${p.respondido ? 'ok' : 'warn'}">${p.respondido ? 'Respondido' : 'Novo'}</span></div>
       <small>${esc(p.resumo || '')} · chegou ${esc(quando(p.criado))}</small>
       <pre class="pdmsg">${esc(p.ficha || '')}</pre>
       <div class="tacts">
         ${num.length >= 8 ? `<a class="mini" target="_blank" rel="noopener" href="${esc(waLink(oi, num))}">Responder no WhatsApp</a>` : ''}
-        ${p.email ? `<a class="mini" href="mailto:${esc(p.email)}?subject=${encodeURIComponent((p.tipo === 'transfer' ? 'Seu transfer' : 'Seu roteiro') + ' em Londres')}">E-mail</a>` : ''}
+        ${p.email ? `<a class="mini" href="mailto:${esc(p.email)}?subject=${encodeURIComponent('Seu pedido de ' + rot.toLowerCase() + ' — Lovely London')}">E-mail</a>` : ''}
         <button class="mini" data-pdm="${esc(p.id)}" data-v="${p.respondido ? '0' : '1'}">${p.respondido ? 'Voltar para novo' : 'Marcar respondido'}</button>
       </div>
-    </div>`; }).join('') : `<p class="why">Quando um cliente pedir transfer ou montar um roteiro pelo app, o pedido aparece aqui — e chega no seu celular.</p>`}
+    </div>`; }).join('') : `<p class="why">Quando um cliente pedir transfer, roteiro, concierge, compras ou um gift card pelo app, o pedido aparece aqui — e chega no seu celular e no seu e-mail.</p>`}
   </details>`;
 }
 function ligaPedidos(redesenha) {
   $$('[data-pdm]').forEach(b => b.onclick = () => { Pedidos.marca(b.dataset.pdm, b.dataset.v === '1'); redesenha(); });
 }
 
-if (typeof module !== 'undefined') module.exports = { fichaTransfer, fichaRoteiro, resumoPedido, TRF_TIPOS, RT_TEMAS };
+if (typeof module !== 'undefined') module.exports = { fichaTransfer, fichaRoteiro, fichaConcierge, fichaCompras, fichaPresente, resumoPedido, pdRotulo, TRF_TIPOS, RT_TEMAS };

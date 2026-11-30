@@ -289,7 +289,7 @@ function route() {
   }
   else if (p[0] === 'pago')  viewPago(decodeURIComponent((p[1] || '').split('?')[0]));
   else if (p[0] === 'about') viewAbout();
-  else if (p[0] === 'tours') viewShowcase();
+  else if (p[0] === 'tours') viewShowcase('privados');
   else if (p[0] === 'tour')  viewTour(p[1]);
   else if (p[0] === 'transfer') viewTransfer();
   else if (p[0] === 'roteiro')  viewRoteiro();
@@ -521,8 +521,16 @@ function precoCurto(x) {
                 <i>${x.priceMode === 'session' ? t('perSession') : t('perPerson')}</i></span>`;
 }
 
-function viewShowcase() {
-  const tours = Tours.live().filter(x => !x.oculto && !x.privadoDe);
+/* Duas vitrines (briefing 25/11/2026):
+   - TOURS PRIVADOS: só o grupo do cliente, valor pelo tamanho do grupo (pacote/sessão);
+   - TOURS EM GRUPO: saídas com data marcada, valor POR PESSOA (sujeito a um mínimo).
+   A regra é o "Cobrado" do passeio no painel: "por pessoa" = tour em grupo. */
+function viewShowcase(modo) {
+  modo = modo || viewShowcase._modo || 'privados';
+  viewShowcase._modo = modo;
+  const grupo = modo === 'grupo';
+  const tours = Tours.live().filter(x => !x.oculto && !x.privadoDe && x.type !== 'consult'
+    && (grupo ? x.priceMode === 'pp' : x.priceMode !== 'pp'));
   /* o filtro de cima, como no app da Ingrid (a Dulcineia gostou, 24/09/2026):
      primeiro ONDE (só as regiões que têm passeio), depois o TIPO dentro dela */
   const regs = [...new Set(tours.map(x => x.region).filter(Boolean))];
@@ -538,11 +546,14 @@ function viewShowcase() {
     ${langBar('right')}
   </header>
   <main class="wrap">
-    <h1 class="pageh">${t('chooseTour')}</h1>
+    <h1 class="pageh">${grupo ? 'Tours em Grupo' : 'Tours Privados'}</h1>
+    <p class="listSub">${grupo
+      ? 'Saídas com data marcada e valor por pessoa — sujeito a um número mínimo de pessoas por tour.'
+      : 'Só o seu grupo, comigo. Valor pelo tamanho do grupo.'}</p>
     ${regs.length > 1 ? `<div class="chips onde" id="ondeF">
       <button class="chip ${onde === 'all' ? 'on' : ''}" data-r="all" aria-pressed="${onde === 'all'}">Todos</button>
       ${regs.map(c => `<button class="chip ${onde === c ? 'on' : ''}" data-r="${esc(c)}" aria-pressed="${onde === c}">📍 ${esc(regiaoLabel(c))}</button>`).join('')}
-      <button class="chip" id="ondeTransfer">🚘 Transfer</button>
+      ${grupo ? '' : '<button class="chip" id="ondeTransfer">🚘 Transfer</button>'}
     </div>` : ''}
     <div class="chips" id="filters">
       ${/* filtro de um tipo que nao existe leva a uma tela vazia: so aparecem os que tem passeio */
@@ -558,20 +569,25 @@ function viewShowcase() {
           <span class="bd">
             <b>${esc(tl(x.name))}</b>
             ${x.tagline && tl(x.tagline) ? `<small class="ctag">${esc(tl(x.tagline))}</small>` : ''}
-            <small class="meta">${regiaoLabel(x.region)} · ${esc(x.duration || '')} · ${grupoTxt(x)}${x.status === 'seasonal' ? ' · temporada de Natal' : ''}</small>
+            <small class="meta">${regiaoLabel(x.region)} · ${esc(x.duration || '')} · ${grupoTxt(x)}${grupo && +x.min > 1 ? ' · mín. ' + (+x.min) + ' pessoas' : ''}${x.status === 'seasonal' ? ' · temporada de Natal' : ''}</small>
             <span class="cardfoot">
               ${precoCurto(x)}
               <span class="cgo" aria-hidden="true">→</span>
             </span>
           </span>
         </button>`).join('')
-      : `<p class="empty">${t('emptyFilter')}</p>`}
+      : grupo && !tours.length
+        ? `<div class="vazioGrupo"><p>As próximas saídas em grupo ainda vão ser anunciadas. Quer ser avisado quando abrir uma data?</p>
+            <a class="cta" target="_blank" rel="noopener" href="${esc(waLink('Olá, Carol! Quero ser avisado(a) das próximas saídas dos Tours em Grupo.'))}">Me avise no WhatsApp</a>
+            <button class="linkbtn" id="verPrivados">Ver os Tours Privados →</button></div>`
+        : `<p class="empty">${t('emptyFilter')}</p>`}
     </div>
   </main>`;
   bindLang(app);
   $('#bk').onclick = () => go('/');
-  $$('#filters .chip').forEach(c => c.onclick = () => { viewShowcase._f = c.dataset.f; viewShowcase(); });
-  $$('#ondeF [data-r]').forEach(c => c.onclick = () => { viewShowcase._r = c.dataset.r; viewShowcase(); });
+  if ($('#verPrivados')) $('#verPrivados').onclick = () => go('/tours');
+  $$('#filters .chip').forEach(c => c.onclick = () => { viewShowcase._f = c.dataset.f; viewShowcase(modo); });
+  $$('#ondeF [data-r]').forEach(c => c.onclick = () => { viewShowcase._r = c.dataset.r; viewShowcase(modo); });
   if ($('#ondeTransfer')) $('#ondeTransfer').onclick = () => go('/transfer');
   $$('.tourcard').forEach(c => c.onclick = () => go('/tour/' + c.dataset.id));
 }
@@ -1056,7 +1072,11 @@ function renderBook() {
       S.pax = S.pax - 1; S.discount = 0; S.coupon = null; renderBook();
     };
     $('#pl').onclick = () => {
-      if (S.pax >= Math.min(x.max, S.cap || x.max)) return toast(t('maxNote', { n: x.max }));
+      /* Tour privativo (pacote): o turno é do grupo inteiro, então o teto é a última
+         faixa (x.max) — não as "vagas" guardadas na data, que são uma cópia antiga do
+         tamanho do grupo (6) e travavam grupos de 7 a 15 mesmo com as faixas 5–8 e 9–15. */
+      const teto = pacote ? (+x.max || 15) : Math.min(x.max, S.cap || x.max);
+      if (S.pax >= teto) return toast(t('maxNote', { n: teto }));
       S.pax++; S.discount = 0; S.coupon = null; renderBook();
     };
     $('#capply').onclick = () => {
@@ -1077,7 +1097,9 @@ function renderBook() {
       <label class="fld">${t('email')}<input id="fE" type="email" autocomplete="email"></label>
       <label class="fld">${t('whatsLbl')}<input id="fW" placeholder="+55 11 9…"><small class="why">${t('whyWhats')}</small></label>
       <label class="fld">${t('instaLbl')}<input id="fI" placeholder="@"></label>
-      ${x.type !== 'consult' ? `<label class="fld">Hotel em Londres <small class="why">para combinar o ponto de encontro</small><input id="fHotel" placeholder="nome do hotel ou bairro"></label>` : ''}
+      ${x.type !== 'consult' ? (x.pickup
+        ? `<label class="fld">Hotel para a busca <small class="why">nome e endereço — é onde o motorista te pega</small><input id="fHotel" placeholder="nome e endereço do hotel"></label>`
+        : `<label class="fld">Hotel em Londres <small class="why">para combinar o ponto de encontro</small><input id="fHotel" placeholder="nome do hotel ou bairro"></label>`) : ''}
       <label class="fld">Algo que a Carol precisa saber? <small class="why">crianças, mobilidade, o que não pode faltar</small><textarea id="fObs" rows="2"></textarea></label>
       <label class="optin"><input type="checkbox" id="fOptin">
         <span><b>${t('consentLbl')}</b><small>${t('consentWhy')}</small></span></label>
@@ -1380,7 +1402,7 @@ function admTourEdit(id) {
       </section>
       <section class="card">
         <h3>${t('edMoney')}</h3>
-        <label class="fld">${t('tPriceMode')}<select id="fMode">${selOpts([['pacote','modeGrupo'],['pp','perPerson'],['session','perSession']], x.priceMode === 'pacote' ? 'pacote' : x.priceMode)}</select></label>
+        <label class="fld">${t('tPriceMode')}<select id="fMode">${selOpts([['pacote','modeGrupo'],['pp','modePP'],['session','perSession']], x.priceMode === 'pacote' ? 'pacote' : x.priceMode)}</select></label>
 
         <div id="precoGrupo">
           <p class="why">${t('grupoAjuda')}</p>
