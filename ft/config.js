@@ -9,16 +9,16 @@
    Vazio em supabaseUrl = prototipo (tudo so no aparelho). Na entrega: a
    sala "ft" no banco da Ti Artes e a chave publicavel aqui. */
 var APP_CONFIG = {
-  /* 06/10/2026: o app mora no banco da Ti Artes, numa sala so dele (schema "yalla").
-     A chave e a publicavel: quem protege os dados e a regra de acesso (RLS) da sala. */
-  supabaseUrl: '',
-  supabaseKey: '',
-  sala: '',        /* na entrega: 'ft' */
+  /* VALENDO: o app mora no banco da Ti Artes, numa sala só dele (schema "ft" —
+     LIGAR-FT.sql). A chave é a publicável: quem protege os dados é a regra de
+     acesso (RLS) da sala. */
+  supabaseUrl: 'https://uopfqlogjzuqpabptxkb.supabase.co',
+  supabaseKey: 'sb_publishable_VKIdd2RNpMf3e4IEDprxJw_TOKPIHT2',
+  sala: 'ft',
 
-  /* false = demonstração cheia (clientes, reservas, guias e parceiros de
-     exemplo) para a Milla ver cada aba funcionando. Na entrega vira true:
-     o app começa limpo e só os passeios dela continuam. */
-  semExemplos: false,
+  /* true = o app começa limpo (sem clientes, reservas e equipe de exemplo):
+     só os passeios, os preços e os pontos de encontro dele continuam. */
+  semExemplos: true,
 
   /* a moeda do negócio: tudo que é valor aparece nela.
      28/10/2026, pedido dele: "deixar tudo em dólares, somente dólares" (era
