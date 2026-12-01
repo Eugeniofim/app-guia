@@ -1,0 +1,4 @@
+Esta pasta é SÓ um redirecionamento (desde 30/11/2026).
+O app da Carol (Lovely London by Carol) mora em https://lovelylondon.app
+— repositório Eugeniofim/lovelylondon, publicado por ~/Desktop/CODIGO/publicar-carol.sh.
+NÃO publique o app aqui: isso desfaz o redirecionamento e volta a ter dois endereços.
