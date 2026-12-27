@@ -587,3 +587,19 @@
 .ft-dif-link small,.ft-nota small{display:inline-flex;align-items:center;gap:4px}
 /* frase nova da capa é mais longa: no computador, um tamanho que cabe em 2–3 linhas sem engolir a foto */
 @media (min-width:701px){.ft-hero h1{font-size:clamp(44px,5.4vw,78px);line-height:1.02;max-width:15ch}}
+/* 27/12/2026: os 4 destaques da abertura viram botões (Sobre, Frota, WhatsApp, Tripadvisor) */
+.ft-difs{gap:12px;padding:16px 0}
+.ft-difs div,.ft-difs div:first-child{border-left:0!important;padding:0!important}
+.ft-difs .ft-dif-link{position:relative;height:100%;padding:16px 40px 16px 18px;border:1px solid rgba(201,169,106,.38);border-radius:16px;background:rgba(8,20,15,.5);backdrop-filter:blur(6px);transition:border-color .3s,background .3s,transform .3s var(--ft-ease)}
+.ft-difs .ft-dif-link:hover{border-color:var(--ft-ouro);background:rgba(8,20,15,.72);transform:translateY(-2px)}
+.ft-difs .ft-dif-link:focus-visible{outline:2px solid var(--ft-ouro);outline-offset:3px}
+.ft-dif-seta{position:absolute;top:14px;right:16px;font-style:normal;color:var(--ft-ouro2);font-size:15px;transition:transform .3s var(--ft-ease)}
+.ft-dif-link:hover .ft-dif-seta{transform:translateX(3px)}
+@media (max-width:700px){
+  .ft-difs{gap:10px;padding:12px 0 14px}
+  .ft-difs .ft-dif-link{padding:14px 12px 14px;align-items:center}
+  .ft-dif-seta{top:10px;right:11px;font-size:13px}
+}
+.ft-difs>div,.ft-difs>div:nth-child(n){display:flex!important;flex-direction:column;align-items:stretch!important;padding:0!important;border-left:0!important}
+@media (max-width:700px){.ft-difs .ft-dif-link{padding:16px 24px 14px}.ft-difs b{font-size:18px}}
+@media (max-width:700px){.ft-difs .ft-dif-link{padding:18px 14px 14px}.ft-difs b{font-size:17px;white-space:nowrap}.ft-dif-seta{top:8px;right:10px}}

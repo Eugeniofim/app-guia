@@ -271,10 +271,10 @@ function viewHub() {
     <a class="ft-rolar" href="#/" data-ir="ft-servicos" aria-label="${L4('Scroll down', 'Rolar para baixo', 'Scorri in basso')}"><span>${L4('Scroll', 'Role', 'Scorri')}</span><i></i></a>
     <div class="ft-hero-pe">
       <div class="ft-wrap ft-difs">
-        <div><b>${L4('Company', 'Empresa', 'Azienda', 'Empresa')}</b><small>${L4('Turning journeys into unforgettable experiences', 'Transformando viagens em experiências inesquecíveis', 'Trasformiamo i viaggi in esperienze indimenticabili', 'Convirtiendo viajes en experiencias inolvidables')}</small></div>
-        <div><b>${L4('Vehicles', 'Veículos', 'Veicoli', 'Vehículos')}</b><small>${L4('Insured and licensed by the relevant UK authorities', 'Segurados e licenciados pelos órgãos competentes do Reino Unido', 'Assicurati e autorizzati dagli enti competenti del Regno Unito', 'Asegurados y con licencia de los organismos competentes del Reino Unido')}</small></div>
-        <div><b>EN · PT · ES · IT</b><small>${L4('your language on board', 'a sua língua a bordo', 'la tua lingua a bordo')}</small></div>
-        <div><a class="ft-dif-link" href="https://www.tripadvisor.com/Attraction_Review-g186338-d10024491-Reviews-Freddy_Turismo-London_England.html" target="_blank" rel="noopener" aria-label="${L4('5.0 on TripAdvisor — read the reviews', 'Nota 5,0 no TripAdvisor — ler as avaliações', '5,0 su TripAdvisor — leggi le recensioni', '5,0 en TripAdvisor — leer las opiniones')}"><b>5.0 ★</b><small>${FT_IC.tripadvisor} Tripadvisor ↗</small></a></div>
+        <div><a class="ft-dif-link" href="#/" data-ir="ft-sobre"><b>${L4('Company', 'Empresa', 'Azienda', 'Empresa')}</b><small>${L4('Turning journeys into unforgettable experiences', 'Transformando viagens em experiências inesquecíveis', 'Trasformiamo i viaggi in esperienze indimenticabili', 'Convirtiendo viajes en experiencias inolvidables')}</small><i class="ft-dif-seta" aria-hidden="true">→</i></a></div>
+        <div><a class="ft-dif-link" href="#/" data-ir="ft-frota"><b>${L4('Vehicles', 'Veículos', 'Veicoli', 'Vehículos')}</b><small>${L4('Insured and licensed by the relevant UK authorities', 'Segurados e licenciados pelos órgãos competentes do Reino Unido', 'Assicurati e autorizzati dagli enti competenti del Regno Unito', 'Asegurados y con licencia de los organismos competentes del Reino Unido')}</small><i class="ft-dif-seta" aria-hidden="true">→</i></a></div>
+        <div><a class="ft-dif-link" href="${esc(waLink(L4('Hello Roberto! I would like to plan a trip with FT.', 'Olá, Roberto! Quero planejar uma viagem com a FT.', 'Ciao Roberto! Vorrei organizzare un viaggio con FT.', '¡Hola, Roberto! Quiero planear un viaje con FT.')))}" target="_blank" rel="noopener"><b>EN · PT · ES · IT</b><small>${L4('your language on board', 'a sua língua a bordo', 'la tua lingua a bordo')}</small><i class="ft-dif-seta" aria-hidden="true">→</i></a></div>
+        <div><a class="ft-dif-link" href="https://www.tripadvisor.com/Attraction_Review-g186338-d10024491-Reviews-Freddy_Turismo-London_England.html" target="_blank" rel="noopener" aria-label="${L4('5.0 on TripAdvisor — read the reviews', 'Nota 5,0 no TripAdvisor — ler as avaliações', '5,0 su TripAdvisor — leggi le recensioni', '5,0 en TripAdvisor — leer las opiniones')}"><b>5.0 ★</b><small>${FT_IC.tripadvisor} Tripadvisor</small><i class="ft-dif-seta" aria-hidden="true">↗</i></a></div>
       </div>
     </div>
   </section>
@@ -487,7 +487,12 @@ function ftLiga() {
   }
   $$('[data-ir]', app).forEach(a => a.onclick = (e) => {
     e.preventDefault();
-    const go2 = () => { const el = document.getElementById(a.dataset.ir); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    /* as fotos carregam durante a rolagem e empurram a página: no fim, confere e acerta o lugar */
+    const go2 = () => {
+      const el = document.getElementById(a.dataset.ir); if (!el) return;
+      el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      [900, 1800].forEach(ms => setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top) > 6) el.scrollIntoView({ behavior: 'auto' }); }, ms));
+    };
     if (!document.getElementById(a.dataset.ir)) { location.hash = '#/'; setTimeout(go2, 120); } else go2();
   });
   const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
