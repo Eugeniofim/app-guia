@@ -272,7 +272,7 @@ function viewHub() {
     <div class="ft-hero-pe">
       <div class="ft-wrap ft-difs">
         <div><b>${L4('Since 2008', 'Desde 2008', 'Dal 2008', 'Desde 2008')}</b><small>${L4('turning journeys into unforgettable experiences', 'transformando viagens em experiências inesquecíveis', 'trasformando i viaggi in esperienze indimenticabili', 'convirtiendo viajes en experiencias inolvidables')}</small></div>
-        <div><b>Mercedes</b><small>${L4('S, E & V-Class · TfL licensed', 'Classe S, E e V · licença TfL', 'Classe S, E e V · licenza TfL')}</small></div>
+        <div><b>${L4('Vehicles', 'Veículos', 'Veicoli', 'Vehículos')}</b><small>${L4('Insured and licensed by the relevant UK authorities', 'Segurados e licenciados pelos órgãos competentes do Reino Unido', 'Assicurati e autorizzati dagli enti competenti del Regno Unito', 'Asegurados y con licencia de los organismos competentes del Reino Unido')}</small></div>
         <div><b>EN · PT · ES · IT</b><small>${L4('your language on board', 'a sua língua a bordo', 'la tua lingua a bordo')}</small></div>
         <div><a class="ft-dif-link" href="https://www.tripadvisor.com/Attraction_Review-g186338-d10024491-Reviews-Freddy_Turismo-London_England.html" target="_blank" rel="noopener" aria-label="${L4('5.0 on TripAdvisor — read the reviews', 'Nota 5,0 no TripAdvisor — ler as avaliações', '5,0 su TripAdvisor — leggi le recensioni', '5,0 en TripAdvisor — leer las opiniones')}"><b>5.0 ★</b><small>${FT_IC.tripadvisor} Tripadvisor ↗</small></a></div>
       </div>
