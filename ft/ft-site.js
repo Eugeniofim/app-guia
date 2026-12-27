@@ -261,7 +261,7 @@ function viewHub() {
     <div class="ft-hero-veu"></div>
     <div class="ft-wrap ft-hero-in">
       <p class="ft-olho">${L4('London · England · Scotland', 'Londres · Inglaterra · Escócia', 'Londra · Inghilterra · Scozia', 'Londres · Inglaterra · Escocia')}<span>${L4('& all of Europe', 'e toda a Europa', 'e tutta l’Europa', 'y toda Europa')}</span></p>
-      <h1 id="ftH1" class="ft-linhas">${[L4('Be welcomed by people who know', 'Seja recebido por quem conhece', 'Fatti accogliere da chi conosce', 'Déjate recibir por quien conoce'), `<em>${L4('and know what they’re doing.', 'e sabe o que faz.', 'e sa quello che fa.', 'y sabe lo que hace.')}</em>`].map((l, i) => `<span class="ft-l"><span style="--i:${i}">${l}</span></span>`).join('')}</h1>
+      <h1 id="ftH1" class="ft-linhas">${[L4('Be welcomed by people who know', 'Seja recebido por quem conhece', 'Fatti accogliere da chi conosce', 'Déjate recibir por quien conoce'), L4('and know what they’re doing.', 'e sabe o que faz.', 'e sa quello che fa.', 'y sabe lo que hace.')].map((l, i) => `<span class="ft-l"><span style="--i:${i}">${l}</span></span>`).join('')}</h1>
       <p class="ft-sub">${esc(ftTxt(ftTextoCapa(st.homeText)))}</p>
       <div class="ft-acoes">
         <a class="ft-btn ft-btn-ouro" href="#/roteiro">${L4('Plan my trip', 'Planejar a minha viagem', 'Pianifica il mio viaggio')}</a>
