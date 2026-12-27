@@ -271,7 +271,7 @@ function viewHub() {
     <a class="ft-rolar" href="#/" data-ir="ft-servicos" aria-label="${L4('Scroll down', 'Rolar para baixo', 'Scorri in basso')}"><span>${L4('Scroll', 'Role', 'Scorri')}</span><i></i></a>
     <div class="ft-hero-pe">
       <div class="ft-wrap ft-difs">
-        <div><b>2008</b><small>${L4('in London since', 'em Londres desde', 'a Londra dal')}</small></div>
+        <div><b>${L4('Since 2008', 'Desde 2008', 'Dal 2008', 'Desde 2008')}</b><small>${L4('turning journeys into unforgettable experiences', 'transformando viagens em experiências inesquecíveis', 'trasformando i viaggi in esperienze indimenticabili', 'convirtiendo viajes en experiencias inolvidables')}</small></div>
         <div><b>Mercedes</b><small>${L4('S, E & V-Class · TfL licensed', 'Classe S, E e V · licença TfL', 'Classe S, E e V · licenza TfL')}</small></div>
         <div><b>EN · PT · ES · IT</b><small>${L4('your language on board', 'a sua língua a bordo', 'la tua lingua a bordo')}</small></div>
         <div><a class="ft-dif-link" href="https://www.tripadvisor.com/Attraction_Review-g186338-d10024491-Reviews-Freddy_Turismo-London_England.html" target="_blank" rel="noopener" aria-label="${L4('5.0 on TripAdvisor — read the reviews', 'Nota 5,0 no TripAdvisor — ler as avaliações', '5,0 su TripAdvisor — leggi le recensioni', '5,0 en TripAdvisor — leer las opiniones')}"><b>5.0 ★</b><small>${FT_IC.tripadvisor} Tripadvisor ↗</small></a></div>
@@ -284,8 +284,11 @@ function viewHub() {
   <section class="ft-sec" id="ft-servicos" aria-labelledby="ftServ">
     <div class="ft-wrap">
       <div class="ft-cab ft-rv"><span class="ft-rot">${L4('Services', 'Serviços', 'Servizi')}</span>
-        <h2 id="ftServ">${L4('One number for <em>every road</em> in Britain.', 'Um contato para <em>todas as estradas</em> da Grã-Bretanha.', 'Un solo contatto per <em>ogni strada</em> della Gran Bretagna.')}</h2>
-        <p>${L4('From the airport kerb to the Isle of Skye, everything is organised by the same people — and driven in the same comfort.', 'Do desembarque no aeroporto à Ilha de Skye, tudo organizado pelas mesmas pessoas — e com o mesmo conforto.', 'Dall’aeroporto all’Isola di Skye, tutto organizzato dalle stesse persone.')}</p></div>
+        <h2 id="ftServ">${L4('We turn journeys into <em>exclusive experiences.</em>', 'Transformamos viagens em <em>experiências exclusivas.</em>', 'Trasformiamo i viaggi in <em>esperienze esclusive.</em>', 'Convertimos viajes en <em>experiencias exclusivas.</em>')}</h2>
+        <p>${L4('Since 2008, FT Travel & Experiences (Freddy Turismo) has specialised in high-end travel: tailor-made transfers at airports, stations and ports across the United Kingdom, personalised sightseeing itineraries, concierge services and executive transport throughout the UK and all of Europe — with excellence, comfort, safety and personal service, for trips you will never forget.',
+          'Desde 2008, a FT Travel & Experiences (Freddy Turismo) é especializada em turismo de alto padrão: transfers sob medida em aeroportos, estações e portos de todo o Reino Unido, roteiros turísticos personalizados, serviços de concierge e transporte executivo no Reino Unido e em toda a Europa — com excelência, conforto, segurança e atendimento personalizado, para viagens memoráveis.',
+          'Dal 2008 FT Travel & Experiences (Freddy Turismo) è specializzata nel turismo di alto livello: transfer su misura da aeroporti, stazioni e porti di tutto il Regno Unito, itinerari turistici personalizzati, servizi di concierge e trasporto executive nel Regno Unito e in tutta Europa — con eccellenza, comfort, sicurezza e un servizio personalizzato, per viaggi indimenticabili.',
+          'Desde 2008, FT Travel & Experiences (Freddy Turismo) está especializada en turismo de alto nivel: traslados a medida en aeropuertos, estaciones y puertos de todo el Reino Unido, itinerarios turísticos personalizados, servicios de concierge y transporte ejecutivo en el Reino Unido y en toda Europa — con excelencia, confort, seguridad y una atención personalizada, para viajes memorables.')}</p></div>
       <div class="ft-servs">${SERV.map(([ic, b, p, k, f], i) => `<button type="button" class="ft-serv ft-rv" style="--d:${i * 70}ms" data-serv="${k}">
         <span class="ft-serv-foto"><img src="arte/f/${f}.jpg" alt="" loading="lazy"><span class="ft-ic">${ic}</span></span><b>${b}</b><span>${p}</span><span class="ft-mais">${L4('Discover', 'Conhecer', 'Scopri')} ${FT_IC.seta}</span></button>`).join('')}</div>
     </div>
