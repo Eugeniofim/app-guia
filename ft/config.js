@@ -47,7 +47,9 @@ var APP_CONFIG = {
   agenteWhatsapp: '', /* vazio = botão escondido. Pôr o número quando o chip chegar */
 
   /* as línguas do lado do cliente (pedido dela: português, inglês, espanhol) */
-  linguas: ['en', 'pt', 'it'],
+  linguas: ['en', 'pt', 'es', 'it'],
+  /* 27/12/2026: o site não mostra preço — tudo "sob consulta" (o painel continua com os valores) */
+  semPrecos: true,
 
   guia: {
     nome: 'Roberto',

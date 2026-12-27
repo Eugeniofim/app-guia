@@ -954,13 +954,47 @@ function setLang(l) { LANG = l; DB.settings.lang = l; save(); }
 /* frase escrita no código, nas três línguas do cliente (sem espanhol = inglês) */
 /* FT (16/11/2026): inglês é a base; italiano entra como 4º texto — sem ele, cai no inglês */
 function L3(pt, en, es, it) { return LANG === 'en' ? en : LANG === 'es' ? (es || en) : LANG === 'it' ? (it || en) : pt; }
-function L4(en, pt, it) { return LANG === 'pt' ? pt : LANG === 'it' ? (it || en) : en; }
+/* FT (27/12/2026): espanhol entra como 4ª língua do site. Sem o texto em espanhol escrito ali,
+   procura o inglês no dicionário FT_ES (ft-es.js); sem ele também, fica o inglês. */
+function esDe(en) {
+  if (Array.isArray(en)) return en.map(esDe);
+  return (typeof FT_ES !== 'undefined' && typeof en === 'string' && FT_ES[en]) || en;
+}
+/* As telas leem muito "x.campo[LANG] || x.campo.pt" direto. No espanhol, o passeio que veio da nuvem
+   ganha o "es" (do dicionário) antes de desenhar a tela — só na memória, só fora do painel.
+   Campos de texto solto (duração, ponto de encontro) trocam e voltam ao inglês quando sai do espanhol. */
+const FT_ES_SOLTOS = ['duration', 'meeting'];
+function esPreencher() {
+  if (typeof DB === 'undefined' || !DB || typeof FT_ES === 'undefined') return;
+  const painel = /^#\/(adm|login|novasenha)/.test(location.hash);
+  const es = LANG === 'es' && !painel;
+  const anda = (o) => {
+    if (Array.isArray(o)) return o.forEach(anda);
+    if (!o || typeof o !== 'object') return;
+    if (es && o.en && (o.es === undefined || o.es === '' || JSON.stringify(o.es) === JSON.stringify(o.en))) {
+      const tr = esDe(o.en); if (JSON.stringify(tr) !== JSON.stringify(o.en)) o.es = tr;
+    }
+    for (const k in o) if (k !== 'en' && k !== 'es' && k !== 'pt' && k !== 'it') anda(o[k]);
+  };
+  (DB.tours || []).forEach(x => {
+    anda(x);
+    if (painel) { if (x._en) { FT_ES_SOLTOS.forEach(k => { if (k in x._en) x[k] = x._en[k]; }); delete x._en; } return; }
+    x._en = x._en || {};
+    FT_ES_SOLTOS.forEach(k => {
+      if (!(k in x._en)) { if (typeof x[k] !== 'string') return; x._en[k] = x[k]; }
+      x[k] = es ? esDe(x._en[k]) : x._en[k];
+    });
+  });
+  if (DB.settings) anda(DB.settings);
+}
+function L4(en, pt, it, es) { return LANG === 'pt' ? pt : LANG === 'it' ? (it || en) : LANG === 'es' ? (es || esDe(en)) : en; }
 /* as línguas do lado do cliente (config.js) */
 function linguasCliente() { return (typeof APP_CONFIG !== 'undefined' && Array.isArray(APP_CONFIG.linguas) && APP_CONFIG.linguas.length) ? APP_CONFIG.linguas : ['pt', 'en']; }
 /* texto de conteúdo {pt, en, es}: o idioma escolhido, senão inglês, senão português */
 function tl(a) {
   if (!a) return '';
   if (typeof a === 'string') return a;
+  if (LANG === 'es' && a.en && (!a.es || a.es === a.en)) return esDe(a.en);
   return a[LANG] || (LANG !== 'pt' && a.en) || a.pt || a.en || '';
 }
 /* Valor redondo sem centavos (€ 420); com centavos, sempre os dois (€ 1,50 —

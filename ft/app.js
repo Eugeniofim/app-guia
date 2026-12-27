@@ -287,6 +287,7 @@ function go(h) {
   else location.hash = h;
 }
 function route() {
+  if (typeof esPreencher === 'function') esPreencher();
   /* FT: o site é em inglês (ou PT/IT); o painel do Roberto é sempre em português */
   if (typeof ftLinguaDaTela === 'function') ftLinguaDaTela();
   Coach.hide();
@@ -410,10 +411,12 @@ addEventListener('resize', faixaAcimaDaBarra);
 
 /* barra de idioma do cliente */
 function langBar(cls) {
-  const NOMES = { pt: ['PT', 'Português'], en: ['EN', 'English'], es: ['ES', 'Español'] };
-  return `<div class="langs ${cls || ''}">${linguasCliente().map((c, i) =>
-    (i ? '<span class="langsep" aria-hidden="true">|</span>' : '') +
-    `<button data-lang="${c}" class="${LANG === c ? 'on' : ''}" lang="${c}" aria-label="${(NOMES[c] || [c, c])[1]}">${(NOMES[c] || [c.toUpperCase()])[0]}</button>`).join('')}</div>`;
+  const NOMES = { pt: ['PT', 'Português'], en: ['EN', 'English'], es: ['ES', 'Español'], it: ['IT', 'Italiano'] };
+  /* FT (27/12/2026): com as bandeiras do site, só a bandeira (4 línguas cabem no celular) */
+  const flag = (c) => typeof FT_FLAG !== 'undefined' && FT_FLAG[c];
+  return `<div class="langs ${flag('en') ? 'langs-flag' : ''} ${cls || ''}">${linguasCliente().map((c, i) =>
+    (i && !flag(c) ? '<span class="langsep" aria-hidden="true">|</span>' : '') +
+    `<button data-lang="${c}" class="${LANG === c ? 'on' : ''}" lang="${c}" aria-label="${(NOMES[c] || [c, c])[1]}" title="${(NOMES[c] || [c, c])[1]}" aria-pressed="${LANG === c}">${flag(c) || (NOMES[c] || [c.toUpperCase()])[0]}</button>`).join('')}</div>`;
 }
 function bindLang(root) {
   $$('[data-lang]', root).forEach(b => b.onclick = () => { setLang(b.dataset.lang); route(); });
@@ -1213,7 +1216,10 @@ function opcEdLinha(o, i) {
 /* a opção de um produto (ou nada, se ele não tem opções) */
 function opcaoDe(x, i) { return Array.isArray(x.opcoes) && x.opcoes.length ? (x.opcoes[+i || 0] || x.opcoes[0]) : null; }
 function temOpcoes(x) { return Array.isArray(x.opcoes) && x.opcoes.length > 1; }
-function ehSobConsulta(x) { return x.priceMode !== 'session' && x.priceMode !== 'pp' && x.priceMode !== 'hora' && !(precoVitrine(x) > 0); }
+/* FT (27/12/2026): "todo lugar que tem preço, escrever sob consulta" (pedido do Eugênio).
+   Com APP_CONFIG.semPrecos, o site do cliente não mostra valor nenhum; o painel continua com os valores. */
+function semPrecos() { return typeof APP_CONFIG !== 'undefined' && !!APP_CONFIG.semPrecos && !/^#\/(adm|login|novasenha)/.test(location.hash); }
+function ehSobConsulta(x) { return semPrecos() || x.priceMode !== 'session' && x.priceMode !== 'pp' && x.priceMode !== 'hora' && !(precoVitrine(x) > 0); }
 function precoVitrine(x) {
   if (Array.isArray(x.opcoes) && x.opcoes.length) { const vs = x.opcoes.map(o => +o.preco || 0).filter(v => v > 0); return vs.length ? Math.min(...vs) : 0; }
   if (x.priceMode === 'transfer') return transferMenor(x) || +x.price || 0;
@@ -1910,7 +1916,7 @@ function renderBook() {
   const escalonado = !!(x.priceLate && x.earlySeats) && x.priceMode !== 'session';
   const sobramBaratas = !S.date || !escalonado || (pr.baratasRestantes ?? x.earlySeats) > 0;
   const valorEmDestaque = escalonado && !sobramBaratas ? +x.priceLate : +x.price;
-  const priceLine = x.priceMode === 'transfer'
+  const priceLine = semPrecos() ? `${t('sobConsulta')}` : x.priceMode === 'transfer'
     ? `${eur(pr.total || precoVitrine(x))} <small>${t('perTrip')}</small>`
       + (pr.noturno ? `<em class="pearly">${t('trfNightOn')}</em>` : '')
     : x.priceMode === 'tabela' && ehSobConsulta(x)
@@ -1936,14 +1942,14 @@ function renderBook() {
     const dates = Object.keys(byDate).slice(0, 30);
     /* "Reservar" só quando a confirmação é na hora; se depende do parceiro,
        "Consultar disponibilidade" — e os três momentos ficam claros */
-    if (x.reserva === 'consulta' || !dates.length) {
+    if (semPrecos() || x.reserva === 'consulta' || !dates.length) {
       book.innerHTML = `
         <div class="bhead"><span class="bprice">${priceLine}</span></div>
         <div class="nodates">
           <p>${t('noDatesYet')}</p>
           <a class="cta sm wide" target="_blank" rel="noopener"
              href="${waLink(t('waAskDates', { tour: x.name[LANG] || x.name.pt }))}">${ICONE_WA_BTN} ${t('askDatesBtn')}</a>
-          ${temOpcoes(S.tour) && S.tour.opcoes.some(o => linkExterno(o.link)) ? `<div class="bpagar">
+          ${semPrecos() ? '' : temOpcoes(S.tour) && S.tour.opcoes.some(o => linkExterno(o.link)) ? `<div class="bpagar">
             <small>${L3('Já combinou a data com a ' + guiaNegocio().split(' ')[0] + '? Pague pela opção escolhida:', 'Already agreed the date with ' + guiaNegocio().split(' ')[0] + '? Pay for your option:', '¿Ya acordaste la fecha con ' + guiaNegocio().split(' ')[0] + '? Paga la opción elegida:')}</small>
             ${S.tour.opcoes.filter(o => linkExterno(o.link)).map(o => `<a class="cta soft sm wide" href="${esc(o.link)}" target="_blank" rel="noopener">${YL.cartao} ${esc(tl(o.nome))} · ${valorTour(S.tour, o.preco)}</a>`).join('')}
           </div>` : linkExterno(x.linkPagamento) ? `<div class="bpagar">

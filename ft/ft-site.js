@@ -28,10 +28,13 @@ ftLinguaDaTela._site = window.__ftSiteLang || '';
 const FT_FLAG = {
   en: '<svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ftuk"><path d="M0 0v30h60V0z"/></clipPath><g clip-path="url(#ftuk)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" stroke="#C8102E" stroke-width="2.4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
   pt: '<svg viewBox="0 0 60 42" aria-hidden="true"><path fill="#009C3B" d="M0 0h60v42H0z"/><path fill="#FFDF00" d="M30 4 56 21 30 38 4 21z"/><circle cx="30" cy="21" r="8.6" fill="#002776"/><path d="M21.6 19.6a17 17 0 0 1 16.9 3.3" stroke="#fff" stroke-width="1.4" fill="none"/></svg>',
+  es: '<svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#AA151B" d="M0 0h3v2H0z"/><path fill="#F1BF00" d="M0 .5h3v1H0z"/></svg>',
   it: '<svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#009246" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#CE2B37" d="M2 0h1v2H2z"/></svg>',
 };
-const FT_LANG_NOME = { en: 'English', pt: 'Português', it: 'Italiano' };
+const FT_LANG_NOME = { en: 'English', pt: 'Português', es: 'Español', it: 'Italiano' };
 const FT_IC = {
+  /* símbolo oficial do Tripadvisor (a coruja) — leva para a página da Freddy Turismo lá */
+  tripadvisor: '<svg class="ft-ta" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.006 4.295c-2.67 0-5.338.784-7.645 2.353H0l1.963 2.135a5.997 5.997 0 0 0 4.04 10.43 5.976 5.976 0 0 0 4.075-1.6L12 19.705l1.922-2.09a5.972 5.972 0 0 0 4.072 1.598 6 6 0 0 0 6-5.998 5.982 5.982 0 0 0-1.957-4.432L24 6.648h-4.35a13.573 13.573 0 0 0-7.644-2.353zM12 6.255c1.531 0 3.063.303 4.504.903C13.943 8.138 12 10.43 12 13.1c0-2.671-1.942-4.962-4.504-5.942A11.72 11.72 0 0 1 12 6.256zM6.002 9.157a4.059 4.059 0 1 1 0 8.118 4.059 4.059 0 0 1 0-8.118zm11.992.002a4.057 4.057 0 1 1 .003 8.115 4.057 4.057 0 0 1-.003-8.115zm-11.992 1.93a2.128 2.128 0 0 0 0 4.256 2.128 2.128 0 0 0 0-4.256zm11.992 0a2.128 2.128 0 0 0 0 4.256 2.128 2.128 0 0 0 0-4.256z"/></svg>',
   carro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3.5L5 8h14l2 4.5V16"/><path d="M3 16h18"/><circle cx="7" cy="16.5" r="1.8"/><circle cx="17" cy="16.5" r="1.8"/><path d="M6 12h12"/></svg>',
   aviao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5 3 11l1.5-1.5 8 1L17 6a2 2 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 19l-4-1.5L3.5 16H6z"/></svg>',
   mapa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
@@ -117,7 +120,19 @@ const FT_JOURNEYS = [
     ] },
 ];
 const ftJ = (id) => FT_JOURNEYS.find(j => j.id === id);
-const ftTxt = (o) => (o && (o[LANG] || o.en || o.pt)) || '';
+/* 27/12/2026: "por toda a Europa" na frase da capa. Se o Roberto ainda não mexeu no texto
+   (é o que veio de fábrica), mostra a frase nova; se ele escreveu o dele no painel, vale o dele. */
+const FT_CAPA_VELHA = 'Private chauffeur, concierge and tailor-made journeys across England, Scotland and Europe — in executive Mercedes, with a driver-guide who knows every story.';
+function ftTextoCapa(o) {
+  if (o && o.en && o.en !== FT_CAPA_VELHA) return o;
+  return {
+    en: 'Private chauffeur, concierge and tailor-made journeys across England, Scotland and all of Europe — in comfortable executive vehicles, with a driver-guide who knows every story.',
+    pt: 'Chauffeur particular, concierge e viagens sob medida pela Inglaterra, Escócia e toda a Europa — em veículos executivos e confortáveis, com um motorista-guia que conhece cada história.',
+    es: 'Chófer privado, concierge y viajes a medida por Inglaterra, Escocia y toda Europa — en vehículos ejecutivos y confortables, con un chófer-guía que conoce cada historia.',
+    it: 'Autista privato, concierge e viaggi su misura in Inghilterra, Scozia e tutta l’Europa — in veicoli executive e confortevoli, con un autista-guida che conosce ogni storia.',
+  };
+}
+const ftTxt = (o) => (o && ((LANG === 'es' && o.en && (!o.es || o.es === o.en) && esDe(o.en)) || o[LANG] || o.en || o.pt)) || '';
 
 /* ---------- a estrada (scroll 3D): as paradas com foto ---------- */
 const FT_ROAD = [
@@ -182,16 +197,19 @@ function ftMapaSvg(rotaIds, opts = {}) {
 function ftTopo(transparente) {
   const MENU = [['ft-servicos', L4('Services', 'Serviços', 'Servizi')], ['ft-estrada', L4('The Road North', 'A estrada', 'La strada')], ['ft-passeios', L4('Day tours', 'Passeios', 'Tour')],
     ['ft-viagens', L4('Journeys', 'Viagens', 'Viaggi')], ['ft-frota', L4('Fleet', 'Frota', 'Flotta')], ['ft-sobre', L4('About', 'Sobre', 'Chi siamo')]];
-  const idiomas = `<div class="ft-langs" role="group" aria-label="Language">${['en', 'pt', 'it'].map(c =>
-    `<button type="button" data-lang="${c}" class="${LANG === c ? 'on' : ''}" aria-pressed="${LANG === c}" title="${FT_LANG_NOME[c]}">${FT_FLAG[c]}<span>${c === 'pt' ? 'PT' : c.toUpperCase()}</span></button>`).join('')}</div>`;
+  const LINGUAS = linguasCliente();
+  const idiomas = `<div class="ft-langs" role="group" aria-label="Language">${LINGUAS.map(c =>
+    `<button type="button" data-lang="${c}" lang="${c}" class="${LANG === c ? 'on' : ''}" aria-pressed="${LANG === c}" title="${FT_LANG_NOME[c]}">${FT_FLAG[c]}<span>${c.toUpperCase()}</span></button>`).join('')}</div>`;
+  /* 27/12/2026: as bandeiras embaixo do nome (pedido do Eugênio), também no celular */
+  const bandeiras = `<div class="ft-bandeiras" role="group" aria-label="Language">${LINGUAS.map(c =>
+    `<button type="button" data-lang="${c}" lang="${c}" class="${LANG === c ? 'on' : ''}" aria-pressed="${LANG === c}" title="${FT_LANG_NOME[c]}" aria-label="${FT_LANG_NOME[c]}">${FT_FLAG[c]}</button>`).join('')}</div>`;
   return `
   <a class="ft-pular" href="#ftConteudo">${L4('Skip to content', 'Pular para o conteúdo', 'Vai al contenuto')}</a>
   <header class="ft-top ${transparente ? '' : 'solido'}" id="ftTop">
     <div class="ft-wrap ft-top-in">
-      <a class="ft-adm" href="#/adm" title="${L4('Team panel', 'Painel da equipe', 'Area riservata')}" aria-label="${L4('Team panel', 'Painel da equipe', 'Area riservata')}">${FT_IC.cadeado}<span>${L4('Panel', 'Painel', 'Area')}</span></a>
-      <a class="ft-marca" href="#/" aria-label="FT Travel & Experiences — home"><img src="arte/ft-horizontal.png" alt="FT Travel & Experiences, London" width="260" height="40"></a>
+      <div class="ft-id"><a class="ft-marca" href="#/" aria-label="FT Travel & Experiences — home"><img src="arte/ft-horizontal.png" alt="FT Travel & Experiences, London" width="1054" height="152"></a>
+        ${bandeiras}</div>
       <nav class="ft-menu" aria-label="Main menu">${MENU.map(([id, n]) => `<a href="#/" data-ir="${id}">${n}</a>`).join('')}</nav>
-      ${idiomas}
       <a class="ft-btn ft-btn-ouro ft-cta-top" href="#/roteiro">${L4('Plan my trip', 'Planejar a viagem', 'Pianifica il viaggio')}</a>
       <button type="button" class="ft-burger" id="ftAbre" aria-label="Menu" aria-expanded="false">${FT_IC.menu}</button>
     </div>
@@ -242,9 +260,9 @@ function viewHub() {
     <div class="ft-hero-img" id="ftHeroImg"><picture><source media="(max-width:700px)" srcset="arte/f/big-ben-sunset-m.jpg"><img src="arte/f/big-ben-sunset.jpg" alt="${L4('Big Ben and the Houses of Parliament at golden sunset from Westminster Bridge', 'O Big Ben e o Parlamento no pôr do sol dourado, vistos da ponte de Westminster', 'Il Big Ben e il Parlamento al tramonto dorato dal ponte di Westminster')}" fetchpriority="high"></picture></div>
     <div class="ft-hero-veu"></div>
     <div class="ft-wrap ft-hero-in">
-      <p class="ft-olho">London · England · Scotland · Europe</p>
-      <h1 id="ftH1" class="ft-linhas">${[L4('Britain,', 'A Grã-Bretanha,', 'La Gran Bretagna,'), `<em>${L4('beautifully driven.', 'com motorista e com história.', 'con autista e con storia.')}</em>`].map((l, i) => `<span class="ft-l"><span style="--i:${i}">${l}</span></span>`).join('')}</h1>
-      <p class="ft-sub">${esc(ftTxt(st.homeText))}</p>
+      <p class="ft-olho">${L4('London · England · Scotland', 'Londres · Inglaterra · Escócia', 'Londra · Inghilterra · Scozia', 'Londres · Inglaterra · Escocia')}<span>${L4('& all of Europe', 'e toda a Europa', 'e tutta l’Europa', 'y toda Europa')}</span></p>
+      <h1 id="ftH1" class="ft-linhas">${[L4('Be welcomed by people who know', 'Seja recebido por quem conhece', 'Fatti accogliere da chi conosce', 'Déjate recibir por quien conoce'), `<em>${L4('and know what they’re doing.', 'e sabe o que faz.', 'e sa quello che fa.', 'y sabe lo que hace.')}</em>`].map((l, i) => `<span class="ft-l"><span style="--i:${i}">${l}</span></span>`).join('')}</h1>
+      <p class="ft-sub">${esc(ftTxt(ftTextoCapa(st.homeText)))}</p>
       <div class="ft-acoes">
         <a class="ft-btn ft-btn-ouro" href="#/roteiro">${L4('Plan my trip', 'Planejar a minha viagem', 'Pianifica il mio viaggio')}</a>
         <a class="ft-btn ft-btn-linha" href="#/" data-ir="ft-estrada">${L4('Take the road north', 'Percorra a estrada', 'Percorri la strada')} ${FT_IC.seta}</a>
@@ -255,8 +273,8 @@ function viewHub() {
       <div class="ft-wrap ft-difs">
         <div><b>2008</b><small>${L4('in London since', 'em Londres desde', 'a Londra dal')}</small></div>
         <div><b>Mercedes</b><small>${L4('S, E & V-Class · TfL licensed', 'Classe S, E e V · licença TfL', 'Classe S, E e V · licenza TfL')}</small></div>
-        <div><b>PT · EN · IT · ES</b><small>${L4('your language on board', 'a sua língua a bordo', 'la tua lingua a bordo')}</small></div>
-        <div><b>5.0 ★</b><small>TripAdvisor</small></div>
+        <div><b>EN · PT · ES · IT</b><small>${L4('your language on board', 'a sua língua a bordo', 'la tua lingua a bordo')}</small></div>
+        <div><a class="ft-dif-link" href="https://www.tripadvisor.com/Attraction_Review-g186338-d10024491-Reviews-Freddy_Turismo-London_England.html" target="_blank" rel="noopener" aria-label="${L4('5.0 on TripAdvisor — read the reviews', 'Nota 5,0 no TripAdvisor — ler as avaliações', '5,0 su TripAdvisor — leggi le recensioni', '5,0 en TripAdvisor — leer las opiniones')}"><b>5.0 ★</b><small>${FT_IC.tripadvisor} Tripadvisor ↗</small></a></div>
       </div>
     </div>
   </section>
@@ -306,7 +324,7 @@ function viewHub() {
     if (!ps.length) return '';
     const valor = (x) => {
       const v = typeof precoVitrine === 'function' ? precoVitrine(x) : +x.price || 0;
-      if (!(v > 0)) return L4('On request', 'Sob consulta', 'Su richiesta');
+      if (!(v > 0) || (typeof semPrecos === 'function' && semPrecos())) return L4('On request', 'Sob consulta', 'Su richiesta');
       const n = '£' + v.toLocaleString('en-GB');
       return Array.isArray(x.opcoes) && x.opcoes.length > 1 ? L4('from ', 'a partir de ', 'da ') + n : n;
     };
@@ -314,9 +332,10 @@ function viewHub() {
     <div class="ft-wrap">
       <div class="ft-cab ft-cab-lado ft-rv"><div><span class="ft-rot">${L4('Day tours from London', 'Passeios saindo de Londres', 'Tour in giornata da Londra')}</span>
         <h2 id="ftTours">${L4('One day, <em>a whole new England.</em>', 'Um dia, <em>uma Inglaterra inteira.</em>', 'Un giorno, <em>un’altra Inghilterra.</em>')}</h2>
-        <p>${L4('Private tours in an executive Mercedes with Roberto, your Brazilian driver-guide — hotel pick-up, photos at every stop and the stories behind each place. Prices are per car, not per person.',
-                'Passeios privativos em Mercedes executivo com o Roberto, o seu motorista-guia brasileiro — busca no hotel, fotos em cada parada e a história de cada lugar. Valores por carro, não por pessoa.',
-                'Tour privati in Mercedes executive con Roberto, il tuo autista-guida brasiliano — prelievo in hotel, foto a ogni tappa e la storia di ogni luogo. Prezzi per auto, non a persona.')}</p></div>
+        <p>${L4('Private tours in an executive Mercedes with Roberto, your Brazilian driver-guide — hotel pick-up, photos at every stop and the stories behind each place. Prices on request, quoted per car.',
+                'Passeios privativos em Mercedes executivo com o Roberto, o seu motorista-guia brasileiro — busca no hotel, fotos em cada parada e a história de cada lugar. Valores sob consulta, por carro.',
+                'Tour privati in Mercedes executive con Roberto, il tuo autista-guida brasiliano — prelievo in hotel, foto a ogni tappa e la storia di ogni luogo. Prezzi su richiesta, per auto.',
+                'Tours privados en Mercedes ejecutivo con Roberto, tu chófer-guía brasileño — recogida en el hotel, fotos en cada parada y la historia de cada lugar. Precios a consultar, por coche.')}</p></div>
         <a class="ft-btn ft-btn-linha ft-btn-escuro" href="#/tours">${L4('All tours', 'Todos os passeios', 'Tutti i tour')} ${FT_IC.seta}</a></div>
       <div class="ft-tgrid">${ps.map((x, i) => `<a class="ft-tcard ft-rv ${i === 0 ? 'grande' : i === ps.length - 1 && ps.length % 2 === 0 ? 'largo' : ''}" style="--d:${(i % 4) * 70}ms" href="#/tour/${esc(x.id)}">
         <img src="${esc(x.photo)}" alt="" loading="lazy">
@@ -388,7 +407,7 @@ function viewHub() {
       <div><span class="ft-rot">${L4('Reviews', 'Avaliações', 'Recensioni')}</span>
         <h2 id="ftAval">${L4('Five stars, <em>every road.</em>', 'Cinco estrelas <em>em todas as estradas.</em>', 'Cinque stelle <em>su ogni strada.</em>')}</h2>
         <p>${L4('Travellers rate FT 5.0 on TripAdvisor — for the drivers, the cars and the care.', 'Os viajantes dão nota 5,0 à FT no TripAdvisor — pelos motoristas, pelos carros e pelo cuidado.', 'I viaggiatori danno a FT 5,0 su TripAdvisor — per gli autisti, le auto e la cura.')}</p></div>
-      <div class="ft-nota"><b>5.0</b><span class="ft-estrelas">${FT_IC.estrela.repeat(5)}</span><small>TripAdvisor</small>
+      <div class="ft-nota"><b>5.0</b><span class="ft-estrelas">${FT_IC.estrela.repeat(5)}</span><small>${FT_IC.tripadvisor} Tripadvisor</small>
         <a class="ft-btn ft-btn-linha" href="https://www.tripadvisor.com/Attraction_Review-g186338-d10024491-Reviews-Freddy_Turismo-London_England.html" target="_blank" rel="noopener">${L4('Read the reviews', 'Ler as avaliações', 'Leggi le recensioni')} ↗</a>
         <a class="ft-btn ft-btn-linha" href="#/avaliacoes">${L4('Leave a review', 'Deixar a minha', 'Lascia la tua')}</a></div>
     </div>
@@ -443,11 +462,12 @@ function ftRodape(email, insta) {
         <a href="${esc(waLink(t('waHello')))}" target="_blank" rel="noopener">WhatsApp ${esc(foneBonito(waNum()))}</a>
         ${email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : ''}
         ${insta ? `<a href="https://instagram.com/${esc(insta)}" target="_blank" rel="noopener">@${esc(insta)}</a>` : ''}
-        <span>London, United Kingdom</span></div>
+        <span>${L4('London, United Kingdom', 'Londres, Reino Unido', 'Londra, Regno Unito', 'Londres, Reino Unido')}</span></div>
       <p class="ft-gigante" aria-hidden="true"><b>F T</b> <em>Travel &amp; Experiences</em></p>
       <div class="ft-base"><span>© ${new Date().getFullYear()} FT Travel & Experiences · Freddy Turismo Ltd</span>
         <span><a href="privacidade.html">${L4('Privacy', 'Privacidade', 'Privacy')}</a> · <span class="ft-creditos">${L4('Photos: Unsplash and Wikimedia Commons contributors (CC BY / CC BY-SA)', 'Fotos: Unsplash e colaboradores do Wikimedia Commons (CC BY / CC BY-SA)', 'Foto: Unsplash e Wikimedia Commons (CC BY / CC BY-SA)')}</span>
-        · <a class="ft-painel" href="#/adm">${FT_IC.cadeado} ${L4('Team panel', 'Painel da equipe', 'Area riservata')}</a></span></div>
+</span>
+        <a class="ft-painel" href="#/adm">${FT_IC.cadeado} ${L4('Team panel', 'Painel da equipe', 'Area riservata')}</a></div>
     </div>
   </footer>`;
 }
@@ -627,7 +647,7 @@ function viewAbout() {
       <div class="ft-sobre-fotos ft-rv"><img src="arte/f/mercedes-detail.jpg" alt="" loading="lazy"><img src="arte/f/edinburgh-close.jpg" alt="" loading="lazy"></div>
       <div class="ft-rv">${ftTxt(st.bio).split(/\n\s*\n/).filter(Boolean).map(p => `<p class="ft-lead">${esc(p)}</p>`).join('')}
         <div class="ft-fatos" style="margin-top:30px"><div><small>${L4('In London since', 'Em Londres desde', 'A Londra dal')}</small><b>2008</b></div>
-          <div><small>${L4('Languages', 'Idiomas', 'Lingue')}</small><b>PT · EN · IT · ES</b></div><div><small>${L4('Fleet', 'Frota', 'Flotta')}</small><b>Mercedes</b></div><div><small>TripAdvisor</small><b>5.0 ★</b></div></div>
+          <div><small>${L4('Languages', 'Idiomas', 'Lingue')}</small><b>EN · PT · ES · IT</b></div><div><small>${L4('Fleet', 'Frota', 'Flotta')}</small><b>Mercedes</b></div><div><small>TripAdvisor</small><b>5.0 ★</b></div></div>
         <blockquote class="ft-citacao">${L4('“Do it so well that people want to come back — and bring others with them.”', '“Faça tão bem feito que as pessoas queiram voltar — e trazer outras com elas.”', '“Fallo così bene che la gente voglia tornare — e portare altri con sé.”')}<cite>Roberto Rivelino</cite></blockquote>
         <div class="ft-acoes" style="animation:none"><a class="ft-btn ft-btn-ouro" href="#/roteiro">${L4('Plan my trip', 'Planejar a viagem', 'Pianifica il viaggio')}</a>
           <a class="ft-btn ft-btn-linha" href="${esc(waLink(L4('Hello Roberto!', 'Olá, Roberto!', 'Ciao Roberto!')))}" target="_blank" rel="noopener">${ICONE_WA} WhatsApp</a></div></div>
