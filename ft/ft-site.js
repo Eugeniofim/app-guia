@@ -126,10 +126,10 @@ const FT_CAPA_VELHA = 'Private chauffeur, concierge and tailor-made journeys acr
 function ftTextoCapa(o) {
   if (o && o.en && o.en !== FT_CAPA_VELHA) return o;
   return {
-    en: 'Private chauffeur, concierge and tailor-made journeys across England, Scotland and all of Europe — in comfortable executive vehicles, with a driver-guide who knows every story.',
-    pt: 'Chauffeur particular, concierge e viagens sob medida pela Inglaterra, Escócia e toda a Europa — em veículos executivos e confortáveis, com um motorista-guia que conhece cada história.',
-    es: 'Chófer privado, concierge y viajes a medida por Inglaterra, Escocia y toda Europa — en vehículos ejecutivos y confortables, con un chófer-guía que conoce cada historia.',
-    it: 'Autista privato, concierge e viaggi su misura in Inghilterra, Scozia e tutta l’Europa — in veicoli executive e confortevoli, con un autista-guida che conosce ogni storia.',
+    en: 'Transfers of every kind, private chauffeur, concierge and tailor-made journeys across England, Scotland and all of Europe — in comfortable executive vehicles, with a driver-guide who knows every story.',
+    pt: 'Transfers em geral, chauffeur particular, concierge e viagens sob medida pela Inglaterra, Escócia e toda a Europa — em veículos executivos e confortáveis, com um motorista-guia que conhece cada história.',
+    es: 'Traslados en general, chófer privado, concierge y viajes a medida por Inglaterra, Escocia y toda Europa — en vehículos ejecutivos y confortables, con un chófer-guía que conoce cada historia.',
+    it: 'Transfer di ogni tipo, autista privato, concierge e viaggi su misura in Inghilterra, Scozia e tutta l’Europa — in veicoli executive e confortevoli, con un autista-guida che conosce ogni storia.',
   };
 }
 const ftTxt = (o) => (o && ((LANG === 'es' && o.en && (!o.es || o.es === o.en) && esDe(o.en)) || o[LANG] || o.en || o.pt)) || '';
